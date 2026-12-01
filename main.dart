@@ -223,6 +223,25 @@ class ArabicQuestionBank {
   }
 }
 
+/// نموذج القصة المصورة
+class StoryItem {
+  final String title;
+  final String emoji;
+  final String text;
+  final String question;
+  final List<String> options;
+  final int correct;
+
+  const StoryItem({
+    required this.title,
+    required this.emoji,
+    required this.text,
+    required this.question,
+    required this.options,
+    required this.correct,
+  });
+}
+
 /// الشاشة الرئيسية لتطبيق عالم فصيح
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -280,7 +299,6 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // بطاقة الترحيب
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -322,7 +340,6 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // بطاقة مدينة الألعاب البارزة
             _SectionCard(
               title: 'مَدِينَةُ الأَلْعَابِ الحَرَكِيَّةِ 🎮',
               subtitle: '٦ أَلْعَابٍ تَفَاعُلِيَّةٍ مُمْتِعَةٍ لِتَنْمِيَةِ المُفْرَدَاتِ وَالأَضْدَادِ',
@@ -342,7 +359,6 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            // شبكة الأقسام التعليمية
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -647,33 +663,33 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
   int _storyIndex = 0;
   bool _answered = false;
 
-  final List> _stories = [
-    {
-      'title': 'الأَرْنَبُ الذَّكِيُّ وَالسُّلَحْفَاةُ',
-      'emoji': '🐇🐢',
-      'text':
+  static const List<StoryItem> _stories = [
+    StoryItem(
+      title: 'الأَرْنَبُ الذَّكِيُّ وَالسُّلَحْفَاةُ',
+      emoji: '🐇🐢',
+      text:
           'فِي غَابَةٍ خَضْرَاءَ جَمِيلَةٍ، تَسَابَقَ الأَرْنَبُ السَّرِيعُ وَالسُّلَحْفَاةُ الصَّبُورَةُ. '
           'سَارَتِ السُّلَحْفَاةُ بِجِدٍّ وَنَشَاطٍ دُونَ تَوَقُّفٍ، بَيْنَمَا غَرَّ الأَرْنَبَ سُرْعَتُهُ فَنَامَ تَحْتَ الشَّجَرَةِ، '
           'فَفَازَتِ السُّلَحْفَاةُ فِي النِّهَايَةِ بِنَشَاطِهَا وَإِصْرَارِهَا.',
-      'question': 'لِمَاذَا فَازَتِ السُّلَحْفَاةُ فِي السِّبَاقِ؟',
-      'options': ['لِأَنَّهَا نَامَتْ', 'لِأَنَّهَا سَارَتْ بِجِدٍّ دُونَ تَوَقُّفٍ', 'لِأَنَّهَا طَارَتْ'],
-      'correct': 1,
-    },
-    {
-      'title': 'النَّمْلَةُ النَّشِيطَةُ',
-      'emoji': '🐜🌾',
-      'text':
+      question: 'لِمَاذَا فَازَتِ السُّلَحْفَاةُ فِي السِّبَاقِ؟',
+      options: ['لِأَنَّهَا نَامَتْ', 'لِأَنَّهَا سَارَتْ بِجِدٍّ دُونَ تَوَقُّفٍ', 'لِأَنَّهَا طَارَتْ'],
+      correct: 1,
+    ),
+    StoryItem(
+      title: 'النَّمْلَةُ النَّشِيطَةُ',
+      emoji: '🐜🌾',
+      text:
           'كَانَتِ النَّمْلَةُ الصَّغِيرَةُ تَجْمَعُ حُبُوبَ القَمْحِ طَوَالَ الصَّيْفِ وَتَخْزِنُهَا فِي بَيْتِهَا الدَّافِئِ. '
           'وَعِنْدَمَا جَاءَ الشِّتَاءُ البَارِدُ وَهَطَلَتِ الأَمْطَارُ، وَجَدَتِ النَّمْلَةُ طَعَامًا وَفِيرًا لَهَا وَلِأُسْرَتِهَا.',
-      'question': 'مَتَى كَانَتِ النَّمْلَةُ تَجْمَعُ الطَّعَامَ؟',
-      'options': ['فِي الصَّيْفِ', 'فِي الشِّتَاءِ', 'فِي اللَّيْلِ فَقَطْ'],
-      'correct': 0,
-    },
+      question: 'مَتَى كَانَتِ النَّمْلَةُ تَجْمَعُ الطَّعَامَ؟',
+      options: ['فِي الصَّيْفِ', 'فِي الشِّتَاءِ', 'فِي اللَّيْلِ فَقَطْ'],
+      correct: 0,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final story = _stories[_storyIndex];
+    final StoryItem story = _stories[_storyIndex];
     return Scaffold(
       backgroundColor: const Color(0xFFFDF7FF),
       appBar: AppBar(
@@ -697,10 +713,10 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
               ),
               child: Column(
                 children: [
-                  Text(story['emoji'], style: const TextStyle(fontSize: 54)),
+                  Text(story.emoji, style: const TextStyle(fontSize: 54)),
                   const SizedBox(height: 8),
                   Text(
-                    story['title'],
+                    story.title,
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -709,7 +725,7 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    story['text'],
+                    story.text,
                     style: const TextStyle(fontSize: 18, height: 1.7),
                     textAlign: TextAlign.justify,
                   ),
@@ -718,7 +734,7 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
             ),
             const SizedBox(height: 18),
             Text(
-              story['question'],
+              story.question,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -735,7 +751,7 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
                     ),
                   ),
                   onPressed: () {
-                    if (i == story['correct']) {
+                    if (i == story.correct) {
                       ArcadeSoundFx.playWin();
                       if (!_answered) {
                         globalStars.addStars(5);
@@ -758,7 +774,7 @@ class _InteractiveStoriesScreenState extends State<InteractiveStoriesScreen> {
                     }
                   },
                   child: Text(
-                    story['options'][i],
+                    story.options[i],
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -1193,7 +1209,6 @@ class _FishingGameScreenState extends State<FishingGameScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  // سطح الماء والقارب
                   Align(
                     alignment: Alignment(_boatX, -0.92),
                     child: Column(
@@ -1209,7 +1224,6 @@ class _FishingGameScreenState extends State<FishingGameScreen> {
                       ],
                     ),
                   ),
-                  // الأسماك الثلاث
                   ...List.generate(3, (i) {
                     final double fx = sin(_phase + i * 2.1) * 0.72;
                     final double fy = -0.2 + i * 0.42;
@@ -1427,7 +1441,7 @@ class _PlaneGameScreenState extends State<PlaneGameScreen> {
   ArabicQuestion _question = ArabicQuestionBank.nextQuestion();
   int _score = 0;
   int _hearts = 3;
-  int _planeLane = 1; // 0: أعلى، 1: وسط، 2: أسفل
+  int _planeLane = 1;
   double _cloudX = -1.0;
   late Timer _timer;
 
@@ -1507,7 +1521,6 @@ class _PlaneGameScreenState extends State<PlaneGameScreen> {
           Expanded(
             child: Stack(
               children: [
-                // السحب الثلاث
                 ...List.generate(3, (i) {
                   return Align(
                     alignment: Alignment(_cloudX, laneY[i]),
@@ -1534,7 +1547,6 @@ class _PlaneGameScreenState extends State<PlaneGameScreen> {
                     ),
                   );
                 }),
-                // الطائرة
                 AnimatedAlign(
                   duration: const Duration(milliseconds: 180),
                   alignment: Alignment(0.75, laneY[_planeLane]),
@@ -1587,7 +1599,7 @@ class _RocketGameScreenState extends State<RocketGameScreen> {
   ArabicQuestion _question = ArabicQuestionBank.nextQuestion();
   int _score = 0;
   int _hearts = 3;
-  int _rocketLane = 1; // 0: يمين، 1: وسط، 2: يسار
+  int _rocketLane = 1;
   double _starY = -0.95;
   late Timer _timer;
 
@@ -1977,7 +1989,6 @@ class _FrogGameScreenState extends State<FrogGameScreen> {
           Expanded(
             child: Stack(
               children: [
-                // أوراق اللوتس الثلاث في النهر
                 ...List.generate(3, (i) {
                   return Align(
                     alignment: Alignment(padX[i], -0.15),
@@ -2008,7 +2019,6 @@ class _FrogGameScreenState extends State<FrogGameScreen> {
                     ),
                   );
                 }),
-                // الضفدع
                 AnimatedAlign(
                   duration: const Duration(milliseconds: 280),
                   curve: Curves.easeOutBack,
