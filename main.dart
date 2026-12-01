@@ -31,6 +31,45 @@ class FaseehWorldApp extends StatelessWidget {
   }
 }
 
+class GameMenuItem {
+  final String title;
+  final String subtitle;
+  final String emoji;
+  final String badge;
+  final Color color;
+
+  const GameMenuItem({
+    required this.title,
+    required this.subtitle,
+    required this.emoji,
+    required this.badge,
+    required this.color,
+  });
+}
+
+class LetterEntry {
+  final String letter;
+  final String word;
+  final String emoji;
+
+  const LetterEntry(this.letter, this.word, this.emoji);
+}
+
+class StoryEntry {
+  final String title;
+  final String emoji;
+  final String text;
+
+  const StoryEntry(this.title, this.emoji, this.text);
+}
+
+class WordIcon {
+  final String word;
+  final String emoji;
+
+  const WordIcon(this.word, this.emoji);
+}
+
 /// مولّد المؤثرات الصوتية الحية (فرقعات، قفز، رنين نجوم، ليزر، موسيقى الفوز)
 class ArcadeSoundFx {
   static final AudioPlayer _player = AudioPlayer();
@@ -130,102 +169,102 @@ class _MainHomeScreenState extends State<MainHomeScreen>
   late final AnimationController _bgCtrl;
 
   int _totalStars = 50;
-  int _sectionIndex = 0; // 0: مدينة الألعاب الحركية, 1: حروفنا الجميلة, 2: قصص مصورة
+  int _sectionIndex = 0;
   int? _activeGameIndex;
   String _owlBubble = 'مَرْحَباً يَا بَطَلُ! اخْتَرْ لُعْبَةً مُمْتِعَةً وَاجْمَعِ النُّجُومَ! 🌟';
 
-  final List> _gamesList = const [
-    {
-      'title': 'فَرْقَعَةُ البَالُونَاتِ',
-      'subtitle': 'فَرْقِعِ البَالُونَاتِ الطَّائِرَةَ قَبْلَ أَنْ تَهْرُبَ!',
-      'emoji': '🎈',
-      'badge': '💥 فَرْقَعَةٌ وَمَرَحٌ',
-      'color': Color(0xFFEC4899),
-    },
-    {
-      'title': 'قَفْزَةُ الضِّفْدَعِ',
-      'subtitle': 'اقْفِزْ فَوْقَ أَوْرَاقِ اللُّوتُسِ إِلَى جَزِيرَةِ التَّاجِ!',
-      'emoji': '🐸',
-      'badge': '⤴️ قَفْزٌ وَمُغَامَرَةٌ',
-      'color': Color(0xFF10B981),
-    },
-    {
-      'title': 'سَلَّةُ الفَوَاكِهِ',
-      'subtitle': 'حَرِّكِ السَّلَّةَ وَالْتَقِطِ الفَوَاكِهَ المُتَسَاقِطَةَ!',
-      'emoji': '🧺',
-      'badge': '🍎 سُرْعَةٌ وَتَرْكِيزٌ',
-      'color': Color(0xFFF59E0B),
-    },
-    {
-      'title': 'صَارُوخُ الفَضَاءِ',
-      'subtitle': 'أَطْلِقِ اللَّيْزَرَ النَّجْمِيَّ وَفَجِّرِ الكَوَاكِبَ!',
-      'emoji': '🚀',
-      'badge': '⚡ انْطِلَاقٌ فَضَائِيٌّ',
-      'color': Color(0xFF7C3AED),
-    },
-    {
-      'title': 'صَيْدُ الأَسْمَاكِ',
-      'subtitle': 'أَنْزِلِ الصِّنَّارَةَ وَاصْطَدِ الأَسْمَاكَ السَّرِيعَةَ!',
-      'emoji': '🎣',
-      'badge': '🐠 صَيْدٌ وَتَحَدٍّ',
-      'color': Color(0xFF0284C7),
-    },
-    {
-      'title': 'طَائِرَةُ السَّحَابِ',
-      'subtitle': 'حَلِّقْ بِالطَّائِرَةِ وَاجْمَعِ النُّجُومَ الذَّهَبِيَّةَ!',
-      'emoji': '✈️',
-      'badge': '🌈 طَيَرَانٌ حُرٌّ',
-      'color': Color(0xFF0EA5E9),
-    },
+  static const _gamesList = [
+    GameMenuItem(
+      title: 'فَرْقَعَةُ البَالُونَاتِ',
+      subtitle: 'فَرْقِعِ البَالُونَاتِ الطَّائِرَةَ قَبْلَ أَنْ تَهْرُبَ!',
+      emoji: '🎈',
+      badge: '💥 فَرْقَعَةٌ وَمَرَحٌ',
+      color: Color(0xFFEC4899),
+    ),
+    GameMenuItem(
+      title: 'قَفْزَةُ الضِّفْدَعِ',
+      subtitle: 'اقْفِزْ فَوْقَ أَوْرَاقِ اللُّوتُسِ إِلَى جَزِيرَةِ التَّاجِ!',
+      emoji: '🐸',
+      badge: '⤴️ قَفْزٌ وَمُغَامَرَةٌ',
+      color: Color(0xFF10B981),
+    ),
+    GameMenuItem(
+      title: 'سَلَّةُ الفَوَاكِهِ',
+      subtitle: 'حَرِّكِ السَّلَّةَ وَالْتَقِطِ الفَوَاكِهَ المُتَسَاقِطَةَ!',
+      emoji: '🧺',
+      badge: '🍎 سُرْعَةٌ وَتَرْكِيزٌ',
+      color: Color(0xFFF59E0B),
+    ),
+    GameMenuItem(
+      title: 'صَارُوخُ الفَضَاءِ',
+      subtitle: 'أَطْلِقِ اللَّيْزَرَ النَّجْمِيَّ وَفَجِّرِ الكَوَاكِبَ!',
+      emoji: '🚀',
+      badge: '⚡ انْطِلَاقٌ فَضَائِيٌّ',
+      color: Color(0xFF7C3AED),
+    ),
+    GameMenuItem(
+      title: 'صَيْدُ الأَسْمَاكِ',
+      subtitle: 'أَنْزِلِ الصِّنَّارَةَ وَاصْطَدِ الأَسْمَاكَ السَّرِيعَةَ!',
+      emoji: '🎣',
+      badge: '🐠 صَيْدٌ وَتَحَدٍّ',
+      color: Color(0xFF0284C7),
+    ),
+    GameMenuItem(
+      title: 'طَائِرَةُ السَّحَابِ',
+      subtitle: 'حَلِّقْ بِالطَّائِرَةِ وَاجْمَعِ النُّجُومَ الذَّهَبِيَّةَ!',
+      emoji: '✈️',
+      badge: '🌈 طَيَرَانٌ حُرٌّ',
+      color: Color(0xFF0EA5E9),
+    ),
   ];
 
-  final List> _arabicLetters = const [
-    {'letter': 'أ', 'word': 'أَسَدٌ', 'emoji': '🦁'},
-    {'letter': 'ب', 'word': 'بَطَّةٌ', 'emoji': '🦆'},
-    {'letter': 'ت', 'word': 'تُفَّاحَةٌ', 'emoji': '🍎'},
-    {'letter': 'ث', 'word': 'ثَعْلَبٌ', 'emoji': '🦊'},
-    {'letter': 'ج', 'word': 'جَمَلٌ', 'emoji': '🐪'},
-    {'letter': 'ح', 'word': 'حِصَانٌ', 'emoji': '🐴'},
-    {'letter': 'خ', 'word': 'خَرُوفٌ', 'emoji': '🐑'},
-    {'letter': 'د', 'word': 'دُلْفِينٌ', 'emoji': '🐬'},
-    {'letter': 'ذ', 'word': 'ذُرَةٌ', 'emoji': '🌽'},
-    {'letter': 'ر', 'word': 'رُمَّانٌ', 'emoji': '🍒'},
-    {'letter': 'ز', 'word': 'زَرَافَةٌ', 'emoji': '🦒'},
-    {'letter': 'س', 'word': 'سَمَكَةٌ', 'emoji': '🐠'},
-    {'letter': 'ش', 'word': 'شَمْسٌ', 'emoji': '☀️'},
-    {'letter': 'ص', 'word': 'صَقْرٌ', 'emoji': '🦅'},
-    {'letter': 'ض', 'word': 'ضِفْدَعٌ', 'emoji': '🐸'},
-    {'letter': 'ط', 'word': 'طَائِرَةٌ', 'emoji': '✈️'},
-    {'letter': 'ظ', 'word': 'ظَرْفٌ', 'emoji': '✉️'},
-    {'letter': 'ع', 'word': 'عُصْفُورٌ', 'emoji': '🐦'},
-    {'letter': 'غ', 'word': 'غَزَالٌ', 'emoji': '🦌'},
-    {'letter': 'ف', 'word': 'فَرَاشَةٌ', 'emoji': '🦋'},
-    {'letter': 'ق', 'word': 'قَمَرٌ', 'emoji': '🌙'},
-    {'letter': 'ك', 'word': 'كُرَةٌ', 'emoji': '⚽'},
-    {'letter': 'ل', 'word': 'لَيْمُونٌ', 'emoji': '🍋'},
-    {'letter': 'م', 'word': 'مَوْزٌ', 'emoji': '🍌'},
-    {'letter': 'ن', 'word': 'نَحْلَةٌ', 'emoji': '🐝'},
-    {'letter': 'هـ', 'word': 'هِلَالٌ', 'emoji': '🌛'},
-    {'letter': 'و', 'word': 'وَرْدَةٌ', 'emoji': '🌹'},
-    {'letter': 'ي', 'word': 'يَمَامَةٌ', 'emoji': '🕊️'},
+  static const _arabicLetters = [
+    LetterEntry('أ', 'أَسَدٌ', '🦁'),
+    LetterEntry('ب', 'بَطَّةٌ', '🦆'),
+    LetterEntry('ت', 'تُفَّاحَةٌ', '🍎'),
+    LetterEntry('ث', 'ثَعْلَبٌ', '🦊'),
+    LetterEntry('ج', 'جَمَلٌ', '🐪'),
+    LetterEntry('ح', 'حِصَانٌ', '🐴'),
+    LetterEntry('خ', 'خَرُوفٌ', '🐑'),
+    LetterEntry('د', 'دُلْفِينٌ', '🐬'),
+    LetterEntry('ذ', 'ذُرَةٌ', '🌽'),
+    LetterEntry('ر', 'رُمَّانٌ', '🍒'),
+    LetterEntry('ز', 'زَرَافَةٌ', '🦒'),
+    LetterEntry('س', 'سَمَكَةٌ', '🐠'),
+    LetterEntry('ش', 'شَمْسٌ', '☀️'),
+    LetterEntry('ص', 'صَقْرٌ', '🦅'),
+    LetterEntry('ض', 'ضِفْدَعٌ', '🐸'),
+    LetterEntry('ط', 'طَائِرَةٌ', '✈️'),
+    LetterEntry('ظ', 'ظَرْفٌ', '✉️'),
+    LetterEntry('ع', 'عُصْفُورٌ', '🐦'),
+    LetterEntry('غ', 'غَزَالٌ', '🦌'),
+    LetterEntry('ف', 'فَرَاشَةٌ', '🦋'),
+    LetterEntry('ق', 'قَمَرٌ', '🌙'),
+    LetterEntry('ك', 'كُرَةٌ', '⚽'),
+    LetterEntry('ل', 'لَيْمُونٌ', '🍋'),
+    LetterEntry('م', 'مَوْزٌ', '🍌'),
+    LetterEntry('ن', 'نَحْلَةٌ', '🐝'),
+    LetterEntry('هـ', 'هِلَالٌ', '🌛'),
+    LetterEntry('و', 'وَرْدَةٌ', '🌹'),
+    LetterEntry('ي', 'يَمَامَةٌ', '🕊️'),
   ];
 
-  final List> _miniStories = const [
-    {
-      'title': 'مُغَامَرَةُ الضِّفْدَعِ فَرْحَانَ',
-      'emoji': '🐸👑',
-      'text': 'قَفَزَ الضِّفْدَعُ فَرْحَانُ فَوْقَ أَوْرَاقِ اللُّوتُسِ الخَضْرَاءِ بِشَجَاعَةٍ حَتَّى وَصَلَ إِلَى جَزِيرَةِ التَّاجِ الذَّهَبِيِّ وَاحْتَفَلَ مَعَ أَصْدِقَائِهِ!',
-    },
-    {
-      'title': 'رِحْلَةُ الصَّارُوخِ العَجِيبِ',
-      'emoji': '🚀🌟',
-      'text': 'انْطَلَقَ الصَّارُوخُ الفَضَائِيُّ بَيْنَ النُّجُومِ اللَّامِعَةِ وَالكَوَاكِبِ المُلَوَّنَةِ لِيَكْتَشِفَ أَسْرَارَ الفَضَاءِ الوَاسِعِ!',
-    },
-    {
-      'title': 'بُسْتَانُ الفَوَاكِهِ اللَّذِيذَةِ',
-      'emoji': '🍎🧺',
-      'text': 'تَسَاقَطَتِ التُّفَّاحَاتُ الحَمْرَاءُ وَالمَوْزُ الأَصْفَرُ مِنَ الأَشْجَارِ، فَجَمَعَهَا الأَطْفَالُ فِي السَّلَّةِ الكَبِيرَةِ بِسَعَادَةٍ وَنَشَاطٍ!',
-    },
+  static const _miniStories = [
+    StoryEntry(
+      'مُغَامَرَةُ الضِّفْدَعِ فَرْحَانَ',
+      '🐸👑',
+      'قَفَزَ الضِّفْدَعُ فَرْحَانُ فَوْقَ أَوْرَاقِ اللُّوتُسِ الخَضْرَاءِ بِشَجَاعَةٍ حَتَّى وَصَلَ إِلَى جَزِيرَةِ التَّاجِ الذَّهَبِيِّ وَاحْتَفَلَ مَعَ أَصْدِقَائِهِ!',
+    ),
+    StoryEntry(
+      'رِحْلَةُ الصَّارُوخِ العَجِيبِ',
+      '🚀🌟',
+      'انْطَلَقَ الصَّارُوخُ الفَضَائِيُّ بَيْنَ النُّجُومِ اللَّامِعَةِ وَالكَوَاكِبِ المُلَوَّنَةِ لِيَكْتَشِفَ أَسْرَارَ الفَضَاءِ الوَاسِعِ!',
+    ),
+    StoryEntry(
+      'بُسْتَانُ الفَوَاكِهِ اللَّذِيذَةِ',
+      '🍎🧺',
+      'تَسَاقَطَتِ التُّفَّاحَاتُ الحَمْرَاءُ وَالمَوْزُ الأَصْفَرُ مِنَ الأَشْجَارِ، فَجَمَعَهَا الأَطْفَالُ فِي السَّلَّةِ الكَبِيرَةِ بِسَعَادَةٍ وَنَشَاطٍ!',
+    ),
   ];
 
   @override
@@ -255,7 +294,6 @@ class _MainHomeScreenState extends State<MainHomeScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // الخلفية الطبيعية المتحركة
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _bgCtrl,
@@ -274,8 +312,6 @@ class _MainHomeScreenState extends State<MainHomeScreen>
               },
             ),
           ),
-
-          // المحتوى الرئيسي
           SafeArea(
             child: Column(
               children: [
@@ -326,8 +362,6 @@ class _MainHomeScreenState extends State<MainHomeScreen>
                 label: const Text('الأَلْعَابُ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ),
-
-          // شعار التطبيق
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -352,10 +386,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
               ],
             ),
           ),
-
           const SizedBox(width: 10),
-
-          // رسالة البومة التشجيعية
           Expanded(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -377,10 +408,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
               ),
             ),
           ),
-
           const SizedBox(width: 10),
-
-          // عداد النجوم
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
@@ -410,19 +438,24 @@ class _MainHomeScreenState extends State<MainHomeScreen>
   }
 
   Widget _buildNavigationTabs() {
-    final List> tabs = [
-      {'label': '🎮 مَدِينَةُ الأَلْعَابِ', 'color': const Color(0xFFEC4899)},
-      {'label': '🔤 حُرُوفُنَا الجَمِيلَةُ', 'color': const Color(0xFF0EA5E9)},
-      {'label': '📖 قِصَصٌ مُمْتِعَةٌ', 'color': const Color(0xFF10B981)},
+    const labels = [
+      '🎮 مَدِينَةُ الأَلْعَابِ',
+      '🔤 حُرُوفُنَا الجَمِيلَةُ',
+      '📖 قِصَصٌ مُمْتِعَةٌ',
+    ];
+    const colors = [
+      Color(0xFFEC4899),
+      Color(0xFF0EA5E9),
+      Color(0xFF10B981),
     ];
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(tabs.length, (index) {
+        children: List.generate(labels.length, (index) {
           final bool selected = _sectionIndex == index;
-          final Color color = tabs[index]['color'] as Color;
+          final Color color = colors[index];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: ChoiceChip(
@@ -433,7 +466,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
               side: BorderSide(color: color, width: 2.5),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               label: Text(
-                tabs[index]['label'] as String,
+                labels[index],
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -472,13 +505,13 @@ class _MainHomeScreenState extends State<MainHomeScreen>
           itemCount: _gamesList.length,
           itemBuilder: (context, index) {
             final item = _gamesList[index];
-            final Color color = item['color'] as Color;
+            final Color color = item.color;
             return GestureDetector(
               onTap: () {
                 ArcadeSoundFx.playJump();
                 setState(() {
                   _activeGameIndex = index;
-                  _owlBubble = 'هَيَّا نَلْعَبُ ${item['title']}! انْطَلِقْ يَا بَطَلُ! 🚀';
+                  _owlBubble = 'هَيَّا نَلْعَبُ ${item.title}! انْطَلِقْ يَا بَطَلُ! 🚀';
                 });
               },
               child: Container(
@@ -504,7 +537,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
-                        item['badge'] as String,
+                        item.badge,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -513,10 +546,10 @@ class _MainHomeScreenState extends State<MainHomeScreen>
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(item['emoji'] as String, style: const TextStyle(fontSize: 48)),
+                    Text(item.emoji, style: const TextStyle(fontSize: 48)),
                     const SizedBox(height: 4),
                     Text(
-                      item['title'] as String,
+                      item.title,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -526,7 +559,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                       child: Text(
-                        item['subtitle'] as String,
+                        item.subtitle,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -591,7 +624,7 @@ class _MainHomeScreenState extends State<MainHomeScreen>
         return GestureDetector(
           onTap: () {
             ArcadeSoundFx.playCatch();
-            _awardStars(2, 'أَحْسَنْتَ! حَرْفُ (${item['letter']}) — ${item['word']} ${item['emoji']} (+2 ⭐)');
+            _awardStars(2, 'أَحْسَنْتَ! حَرْفُ (${item.letter}) — ${item.word} ${item.emoji} (+2 ⭐)');
           },
           child: Container(
             decoration: BoxDecoration(
@@ -604,12 +637,12 @@ class _MainHomeScreenState extends State<MainHomeScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  item['letter']!,
+                  item.letter,
                   style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: cardColor),
                 ),
-                Text(item['emoji']!, style: const TextStyle(fontSize: 30)),
+                Text(item.emoji, style: const TextStyle(fontSize: 30)),
                 Text(
-                  item['word']!,
+                  item.word,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                 ),
               ],
@@ -636,19 +669,19 @@ class _MainHomeScreenState extends State<MainHomeScreen>
           ),
           child: Row(
             children: [
-              Text(story['emoji']!, style: const TextStyle(fontSize: 48)),
+              Text(story.emoji, style: const TextStyle(fontSize: 48)),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      story['title']!,
+                      story.title,
                       style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Color(0xFF047857)),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      story['text']!,
+                      story.text,
                       style: const TextStyle(fontSize: 17, height: 1.5, color: Color(0xFF1E293B)),
                     ),
                   ],
@@ -669,7 +702,6 @@ class _MainHomeScreenState extends State<MainHomeScreen>
   }
 }
 
-/// شريط التقدم العلوي المشترك لكل لعبة
 class _GameProgressHeader extends StatelessWidget {
   final String title;
   final int current;
@@ -738,7 +770,6 @@ class _GameProgressHeader extends StatelessWidget {
   }
 }
 
-/// شاشة الاحتفال الكبرى ونهاية اللعبة
 class _VictoryFinaleCard extends StatefulWidget {
   final String gameTitle;
   final int finalScore;
@@ -921,18 +952,18 @@ class _BalloonPopGameState extends State<_BalloonPopGame> {
   bool _won = false;
   static const int _goal = 12;
 
-  final List> _items = const [
-    {'word': 'أَسَدٌ', 'emoji': '🦁'},
-    {'word': 'نَجْمَةٌ', 'emoji': '⭐'},
-    {'word': 'فَرَاشَةٌ', 'emoji': '🦋'},
-    {'word': 'زَهْرَةٌ', 'emoji': '🌸'},
-    {'word': 'قَمَرٌ', 'emoji': '🌙'},
-    {'word': 'تُفَّاحَةٌ', 'emoji': '🍎'},
-    {'word': 'عُصْفُورٌ', 'emoji': '🐦'},
-    {'word': 'تَاجٌ', 'emoji': '👑'},
+  static const _items = [
+    WordIcon('أَسَدٌ', '🦁'),
+    WordIcon('نَجْمَةٌ', '⭐'),
+    WordIcon('فَرَاشَةٌ', '🦋'),
+    WordIcon('زَهْرَةٌ', '🌸'),
+    WordIcon('قَمَرٌ', '🌙'),
+    WordIcon('تُفَّاحَةٌ', '🍎'),
+    WordIcon('عُصْفُورٌ', '🐦'),
+    WordIcon('تَاجٌ', '👑'),
   ];
 
-  final List<Color> _palette = const [
+  static const _palette = [
     Color(0xFFEC4899),
     Color(0xFF3B82F6),
     Color(0xFF10B981),
@@ -988,8 +1019,8 @@ class _BalloonPopGameState extends State<_BalloonPopGame> {
         speed: 0.006 + _rng.nextDouble() * 0.005,
         phase: _rng.nextDouble() * math.pi * 2,
         color: golden ? const Color(0xFFF59E0B) : _palette[_rng.nextInt(_palette.length)],
-        word: golden ? 'نَجْمَةٌ ذَهَبِيَّةٌ' : data['word']!,
-        emoji: golden ? '🌟' : data['emoji']!,
+        word: golden ? 'نَجْمَةٌ ذَهَبِيَّةٌ' : data.word,
+        emoji: golden ? '🌟' : data.emoji,
         isGolden: golden,
       ),
     );
@@ -1060,7 +1091,6 @@ class _BalloonPopGameState extends State<_BalloonPopGame> {
                   borderRadius: BorderRadius.circular(24),
                   child: Stack(
                     children: [
-                      // البالونات الطائرة
                       ..._balloons.map((b) {
                         final double sway = math.sin(b.phase) * 16;
                         final double left = (b.x * w - 52 + sway).clamp(6.0, w - 110);
@@ -1107,8 +1137,6 @@ class _BalloonPopGameState extends State<_BalloonPopGame> {
                           ),
                         );
                       }),
-
-                      // انفجارات الفرقعة
                       ..._bursts.map((p) {
                         return Positioned(
                           left: (p.x * w - 50).clamp(8.0, w - 110),
@@ -1135,7 +1163,7 @@ class _BalloonPopGameState extends State<_BalloonPopGame> {
   }
 }
 
-/// 2. لعبة قفزة الضفدع المغامر (٥ صفوف من أوراق اللوتس المتحركة نحو التاج)
+/// 2. لعبة قفزة الضفدع المغامر
 class _FrogHopperGame extends StatefulWidget {
   final void Function(int stars, String msg) onVictory;
   final VoidCallback onExit;
@@ -1151,7 +1179,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
   Timer? _timer;
   late final AnimationController _hopCtrl;
 
-  // الصفوف: -1 = الضفة السفلى، 0..4 = أوراق اللوتس المتحركة، 5 = جزيرة التاج
   int _currentLane = -1;
   double _frogX = 0.5;
   int _score = 0;
@@ -1198,7 +1225,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
     _hopCtrl.forward(from: 0.0);
 
     if (nextLane >= 5) {
-      // الوصول لجزيرة التاج
       ArcadeSoundFx.playVictory();
       setState(() {
         _currentLane = 5;
@@ -1211,7 +1237,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
       return;
     }
 
-    // التحقق من وجود ورقة اللوتس أمام الضفدع
     final double diff = (_frogX - _padX[nextLane]).abs();
     if (diff < 0.24) {
       ArcadeSoundFx.playJump();
@@ -1225,7 +1250,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
         if (mounted) setState(() => _statusEmoji = '🐸');
       });
     } else {
-      // طرطشة ماء لطيفة والعودة لنفس الورقة للمحاولة
       ArcadeSoundFx.playSplash();
       setState(() {
         _statusEmoji = '💦🐸';
@@ -1293,7 +1317,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
                   onTap: _jumpForward,
                   child: Stack(
                     children: [
-                      // جزيرة التاج بالأعلى
                       Positioned(
                         top: 8,
                         left: w * 0.5 - 95,
@@ -1312,8 +1335,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
                           ),
                         ),
                       ),
-
-                      // أوراق اللوتس الخمس المتحركة
                       ...List.generate(5, (i) {
                         return Positioned(
                           left: (_padX[i] * w - 65).clamp(6.0, w - 136),
@@ -1335,8 +1356,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
                           ),
                         );
                       }),
-
-                      // الضفدع القافز
                       AnimatedBuilder(
                         animation: _hopCtrl,
                         builder: (context, _) {
@@ -1348,8 +1367,6 @@ class _FrogHopperGameState extends State<_FrogHopperGame>
                           );
                         },
                       ),
-
-                      // زر القفز الكبير أسفل الشاشة
                       Positioned(
                         bottom: 10,
                         left: 18,
@@ -1414,13 +1431,13 @@ class _FruitCatcherGameState extends State<_FruitCatcherGame> {
   String _catchFlash = '';
   static const int _goal = 10;
 
-  final List> _types = const [
-    {'emoji': '🍎', 'name': 'تُفَّاحَةٌ'},
-    {'emoji': '🍌', 'name': 'مَوْزَةٌ'},
-    {'emoji': '🍓', 'name': 'فَرَاوِلَةٌ'},
-    {'emoji': '🍊', 'name': 'بُرْتُقَالَةٌ'},
-    {'emoji': '🍉', 'name': 'بِطِّيخَةٌ'},
-    {'emoji': '🍇', 'name': 'عِنَبٌ'},
+  static const _types = [
+    WordIcon('تُفَّاحَةٌ', '🍎'),
+    WordIcon('مَوْزَةٌ', '🍌'),
+    WordIcon('فَرَاوِلَةٌ', '🍓'),
+    WordIcon('بُرْتُقَالَةٌ', '🍊'),
+    WordIcon('بِطِّيخَةٌ', '🍉'),
+    WordIcon('عِنَبٌ', '🍇'),
   ];
 
   @override
@@ -1447,8 +1464,8 @@ class _FruitCatcherGameState extends State<_FruitCatcherGame> {
               x: 0.12 + _rng.nextDouble() * 0.76,
               y: -0.08,
               speed: 0.009 + _rng.nextDouble() * 0.005,
-              emoji: f['emoji']!,
-              name: f['name']!,
+              emoji: f.emoji,
+              name: f.word,
             ),
           );
         }
@@ -1536,7 +1553,6 @@ class _FruitCatcherGameState extends State<_FruitCatcherGame> {
                   },
                   child: Stack(
                     children: [
-                      // الفواكه المتساقطة
                       ..._fruits.map((f) {
                         return Positioned(
                           left: (f.x * w - 42).clamp(6.0, w - 90),
@@ -1558,8 +1574,6 @@ class _FruitCatcherGameState extends State<_FruitCatcherGame> {
                           ),
                         );
                       }),
-
-                      // السلة المتحركة بالأسفل
                       Positioned(
                         left: (_basketX * w - 65).clamp(8.0, w - 138),
                         bottom: 10,
@@ -1639,12 +1653,12 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
   bool _won = false;
   static const int _goal = 10;
 
-  final List> _spaceItems = const [
-    {'emoji': '🪐', 'label': 'زُحَلُ'},
-    {'emoji': '🌙', 'label': 'القَمَرُ'},
-    {'emoji': '⭐', 'label': 'نَجْمٌ'},
-    {'emoji': '☄️', 'label': 'مُذَنَّبٌ'},
-    {'emoji': '🛸', 'label': 'مَرْكَبَةٌ'},
+  static const _spaceItems = [
+    WordIcon('زُحَلُ', '🪐'),
+    WordIcon('القَمَرُ', '🌙'),
+    WordIcon('نَجْمٌ', '⭐'),
+    WordIcon('مُذَنَّبٌ', '☄️'),
+    WordIcon('مَرْكَبَةٌ', '🛸'),
   ];
 
   @override
@@ -1722,8 +1736,8 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
         x: 0.2 + _rng.nextDouble() * 0.6,
         y: yPos,
         vx: dir * (0.005 + _rng.nextDouble() * 0.005),
-        emoji: item['emoji']!,
-        label: item['label']!,
+        emoji: item.emoji,
+        label: item.word,
       ),
     );
   }
@@ -1786,7 +1800,6 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
                   onTapDown: (d) => _fireAt(d.localPosition.dx / w),
                   child: Stack(
                     children: [
-                      // الكواكب والأهداف
                       ..._targets.map((t) {
                         return Positioned(
                           left: (t.x * w - 45).clamp(6.0, w - 95),
@@ -1811,8 +1824,6 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
                           ),
                         );
                       }),
-
-                      // أشعة الليزر
                       ..._lasers.map((l) {
                         return Positioned(
                           left: l.x * w - 12,
@@ -1820,8 +1831,6 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
                           child: const Text('⚡', style: TextStyle(fontSize: 28)),
                         );
                       }),
-
-                      // الانفجارات
                       ..._explosions.map((e) {
                         return Positioned(
                           left: (e.x * w - 45).clamp(8.0, w - 100),
@@ -1832,8 +1841,6 @@ class _SpaceRocketGameState extends State<_SpaceRocketGame> {
                           ),
                         );
                       }),
-
-                      // الصاروخ بالأسفل
                       Positioned(
                         left: (_rocketX * w - 26).clamp(10.0, w - 60),
                         bottom: 10,
@@ -1877,7 +1884,7 @@ class _FishingHookGameState extends State<_FishingHookGame> {
   Timer? _timer;
   final List<_SeaCreature> _fishList = [];
   double _boatX = 0.5;
-  double _hookDepth = 0.0; // 0.0 .. 0.72
+  double _hookDepth = 0.0;
   bool _dropping = false;
   bool _reeling = false;
   String? _hookedEmoji;
@@ -1886,12 +1893,12 @@ class _FishingHookGameState extends State<_FishingHookGame> {
   bool _won = false;
   static const int _goal = 8;
 
-  final List> _seaTypes = const [
-    {'emoji': '🐠', 'name': 'ذَهَبِيَّةٌ'},
-    {'emoji': '🐟', 'name': 'سَمَكَةٌ'},
-    {'emoji': '🐬', 'name': 'دُلْفِينٌ'},
-    {'emoji': '🐙', 'name': 'أُخْطُبُوطٌ'},
-    {'emoji': '🐢', 'name': 'سُلَحْفَاةٌ'},
+  static const _seaTypes = [
+    WordIcon('ذَهَبِيَّةٌ', '🐠'),
+    WordIcon('سَمَكَةٌ', '🐟'),
+    WordIcon('دُلْفِينٌ', '🐬'),
+    WordIcon('أُخْطُبُوطٌ', '🐙'),
+    WordIcon('سُلَحْفَاةٌ', '🐢'),
   ];
 
   @override
@@ -1972,8 +1979,8 @@ class _FishingHookGameState extends State<_FishingHookGame> {
         x: 0.15 + _rng.nextDouble() * 0.7,
         y: depth,
         vx: dir * (0.005 + _rng.nextDouble() * 0.006),
-        emoji: item['emoji']!,
-        name: item['name']!,
+        emoji: item.emoji,
+        name: item.word,
       ),
     );
   }
@@ -2037,7 +2044,6 @@ class _FishingHookGameState extends State<_FishingHookGame> {
                   onTapDown: (d) => _castHook(d.localPosition.dx / w),
                   child: Stack(
                     children: [
-                      // القارب والصنارة
                       Positioned(
                         left: _boatX * w - 28,
                         top: h * 0.08,
@@ -2056,8 +2062,6 @@ class _FishingHookGameState extends State<_FishingHookGame> {
                           ],
                         ),
                       ),
-
-                      // الأسماك السابحة
                       ..._fishList.map((f) {
                         return Positioned(
                           left: (f.x * w - 45).clamp(6.0, w - 95),
@@ -2123,11 +2127,11 @@ class _SkyPlaneGameState extends State<_SkyPlaneGame> {
   bool _won = false;
   static const int _goal = 10;
 
-  final List> _skyTypes = const [
-    {'emoji': '🌟', 'label': 'نَجْمَةٌ'},
-    {'emoji': '🌈', 'label': 'قَوْسُ قُزَحَ'},
-    {'emoji': '💎', 'label': 'جَوْهَرَةٌ'},
-    {'emoji': '👑', 'label': 'تَاجٌ'},
+  static const _skyTypes = [
+    WordIcon('نَجْمَةٌ', '🌟'),
+    WordIcon('قَوْسُ قُزَحَ', '🌈'),
+    WordIcon('جَوْهَرَةٌ', '💎'),
+    WordIcon('تَاجٌ', '👑'),
   ];
 
   @override
@@ -2190,8 +2194,8 @@ class _SkyPlaneGameState extends State<_SkyPlaneGame> {
       _SkyItem(
         x: startX,
         y: 0.14 + _rng.nextDouble() * 0.65,
-        emoji: data['emoji']!,
-        label: data['label']!,
+        emoji: data.emoji,
+        label: data.word,
       ),
     );
   }
@@ -2253,7 +2257,6 @@ class _SkyPlaneGameState extends State<_SkyPlaneGame> {
                   onTap: _boostPlane,
                   child: Stack(
                     children: [
-                      // النجوم والغيوم القادمة
                       ..._items.map((item) {
                         return Positioned(
                           left: item.x * w - 40,
@@ -2276,15 +2279,11 @@ class _SkyPlaneGameState extends State<_SkyPlaneGame> {
                           ),
                         );
                       }),
-
-                      // الطائرة
                       Positioned(
                         left: w * 0.16,
                         top: _planeY * h,
                         child: const Text('✈️💨', style: TextStyle(fontSize: 48)),
                       ),
-
-                      // زر التحليق
                       Positioned(
                         bottom: 12,
                         right: 16,
@@ -2311,7 +2310,7 @@ class _SkyPlaneGameState extends State<_SkyPlaneGame> {
   }
 }
 
-/// رسام الخلفية الطبيعية المتحركة (سماء، شمس، غيوم، وتلال خضراء)
+/// رسام الخلفية الطبيعية المتحركة
 class _AnimatedForestLandscapePainter extends CustomPainter {
   final double progress;
   final List<Color> skyColors;
@@ -2334,11 +2333,9 @@ class _AnimatedForestLandscapePainter extends CustomPainter {
       ).createShader(rect);
     canvas.drawRect(rect, skyPaint);
 
-    // الشمس المشرقة
     final Paint sunPaint = Paint()..color = const Color(0xFFFACC15).withAlpha(220);
     canvas.drawCircle(Offset(size.width * 0.14, size.height * 0.16), 44, sunPaint);
 
-    // الغيوم المتحركة
     final Paint cloudPaint = Paint()..color = Colors.white.withAlpha(210);
     for (int i = 0; i < 3; i++) {
       final double cx = ((progress + i * 0.34) % 1.2 - 0.1) * size.width;
@@ -2348,7 +2345,6 @@ class _AnimatedForestLandscapePainter extends CustomPainter {
       canvas.drawCircle(Offset(cx + 50, cy), 25, cloudPaint);
     }
 
-    // التلال الخضراء
     final Path hillPath = Path()
       ..moveTo(0, size.height * 0.82)
       ..quadraticBezierTo(size.width * 0.25, size.height * 0.72, size.width * 0.55, size.height * 0.83)
