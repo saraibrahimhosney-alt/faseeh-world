@@ -166,6 +166,30 @@ class ArcadeGameInfo {
   });
 }
 
+class ArcadeChoiceItem {
+  final String word;
+  final String emoji;
+  final Color color;
+
+  const ArcadeChoiceItem({
+    required this.word,
+    this.emoji = '',
+    this.color = const Color(0xFF0284C7),
+  });
+}
+
+class ArcadeRoundData {
+  final String prompt;
+  final String target;
+  final List<ArcadeChoiceItem> items;
+
+  const ArcadeRoundData({
+    required this.prompt,
+    required this.target,
+    required this.items,
+  });
+}
+
 class FaseehHomeScreen extends StatefulWidget {
   const FaseehHomeScreen({super.key});
 
@@ -1449,7 +1473,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <style>
-- { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
     html, body { width: 100%; height: 100%; background: #000000; overflow: hidden; }
     #player { position: fixed; inset: 0; width: 100%; height: 100%; background: #000000; }
     #topShield { position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 9998; background: transparent; }
@@ -3619,172 +3643,199 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   late final AnimationController _loopCtrl;
   int _round = 0;
 
-  final List> _fishingRounds = const [
-    {
-      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «أَسَدٌ» 🦁',
-      'target': 'أَسَدٌ',
-      'items': [
-        {'word': 'أَسَدٌ', 'emoji': '🐠', 'color': Color(0xFFF59E0B)},
-        {'word': 'بَحْرٌ', 'emoji': '🐟', 'color': Color(0xFF3B82F6)},
-        {'word': 'قَمَرٌ', 'emoji': '🐡', 'color': Color(0xFFEC4899)},
-        {'word': 'شَجَرٌ', 'emoji': '🐳', 'color': Color(0xFF10B981)},
+  final List<ArcadeRoundData> _fishingRounds = const [
+    ArcadeRoundData(
+      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «أَسَدٌ» 🦁',
+      target: 'أَسَدٌ',
+      items: [
+        ArcadeChoiceItem(word: 'أَسَدٌ', emoji: '🐠', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'بَحْرٌ', emoji: '🐟', color: Color(0xFF3B82F6)),
+        ArcadeChoiceItem(word: 'قَمَرٌ', emoji: '🐡', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'شَجَرٌ', emoji: '🐳', color: Color(0xFF10B981)),
       ],
-    },
-    {
-      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «كِتَابٌ» 📖',
-      'target': 'كِتَابٌ',
-      'items': [
-        {'word': 'قَلَمٌ', 'emoji': '🐟', 'color': Color(0xFF8B5CF6)},
-        {'word': 'كِتَابٌ', 'emoji': '🐠', 'color': Color(0xFFEF4444)},
-        {'word': 'بَيْتٌ', 'emoji': '🐡', 'color': Color(0xFF06B6D4)},
-        {'word': 'نَجْمٌ', 'emoji': '🐬', 'color': Color(0xFFF97316)},
+    ),
+    ArcadeRoundData(
+      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «كِتَابٌ» 📖',
+      target: 'كِتَابٌ',
+      items: [
+        ArcadeChoiceItem(word: 'قَلَمٌ', emoji: '🐟', color: Color(0xFF8B5CF6)),
+        ArcadeChoiceItem(word: 'كِتَابٌ', emoji: '🐠', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'بَيْتٌ', emoji: '🐡', color: Color(0xFF06B6D4)),
+        ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '🐬', color: Color(0xFFF97316)),
       ],
-    },
-    {
-      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «شَمْسٌ» ☀️',
-      'target': 'شَمْسٌ',
-      'items': [
-        {'word': 'لَيْلٌ', 'emoji': '🐳', 'color': Color(0xFF6366F1)},
-        {'word': 'مَطَرٌ', 'emoji': '🐟', 'color': Color(0xFF0EA5E9)},
-        {'word': 'شَمْسٌ', 'emoji': '🐠', 'color': Color(0xFFEAB308)},
-        {'word': 'غَيْمٌ', 'emoji': '🐡', 'color': Color(0xFF14B8A6)},
+    ),
+    ArcadeRoundData(
+      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «شَمْسٌ» ☀️',
+      target: 'شَمْسٌ',
+      items: [
+        ArcadeChoiceItem(word: 'لَيْلٌ', emoji: '🐳', color: Color(0xFF6366F1)),
+        ArcadeChoiceItem(word: 'مَطَرٌ', emoji: '🐟', color: Color(0xFF0EA5E9)),
+        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '🐠', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'غَيْمٌ', emoji: '🐡', color: Color(0xFF14B8A6)),
       ],
-    },
+    ),
   ];
 
-  final List> _balloonRounds = const [
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «تُفَّاحَةٌ» 🍎',
-      'target': 'تُفَّاحَةٌ',
-      'items': [
-        {'word': 'مَوْزَةٌ', 'color': Color(0xFFEAB308)},
-        {'word': 'تُفَّاحَةٌ', 'color': Color(0xFFEF4444)},
-        {'word': 'عِنَبٌ', 'color': Color(0xFF8B5CF6)},
-        {'word': 'بُرْتُقَالٌ', 'color': Color(0xFFF97316)},
+  final List<ArcadeRoundData> _balloonRounds = const [
+    ArcadeRoundData(
+      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «تُفَّاحَةٌ» 🍎',
+      target: 'تُفَّاحَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'مَوْزَةٌ', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'تُفَّاحَةٌ', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'عِنَبٌ', color: Color(0xFF8B5CF6)),
+        ArcadeChoiceItem(word: 'بُرْتُقَالٌ', color: Color(0xFFF97316)),
       ],
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «عُصْفُورٌ» 🐦',
-      'target': 'عُصْفُورٌ',
-      'items': [
-        {'word': 'عُصْفُورٌ', 'color': Color(0xFF06B6D4)},
-        {'word': 'أَرْنَبٌ', 'color': Color(0xFFEC4899)},
-        {'word': 'حِصَانٌ', 'color': Color(0xFF10B981)},
-        {'word': 'غَزَالٌ', 'color': Color(0xFFF59E0B)},
+    ),
+    ArcadeRoundData(
+      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «عُصْفُورٌ» 🐦',
+      target: 'عُصْفُورٌ',
+      items: [
+        ArcadeChoiceItem(word: 'عُصْفُورٌ', color: Color(0xFF06B6D4)),
+        ArcadeChoiceItem(word: 'أَرْنَبٌ', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'حِصَانٌ', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'غَزَالٌ', color: Color(0xFFF59E0B)),
       ],
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «زَهْرَةٌ» 🌸',
-      'target': 'زَهْرَةٌ',
-      'items': [
-        {'word': 'نَهْرٌ', 'color': Color(0xFF3B82F6)},
-        {'word': 'جَبَلٌ', 'color': Color(0xFF64748B)},
-        {'word': 'زَهْرَةٌ', 'color': Color(0xFFEC4899)},
-        {'word': 'رَمْلٌ', 'color': Color(0xFFD97706)},
+    ),
+    ArcadeRoundData(
+      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «زَهْرَةٌ» 🌸',
+      target: 'زَهْرَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'نَهْرٌ', color: Color(0xFF3B82F6)),
+        ArcadeChoiceItem(word: 'جَبَلٌ', color: Color(0xFF64748B)),
+        ArcadeChoiceItem(word: 'زَهْرَةٌ', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'رَمْلٌ', color: Color(0xFFD97706)),
       ],
-    },
+    ),
   ];
 
-  final List> _airplaneRounds = const [
-    {
-      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ب»',
-      'target': 'ب',
-      'items': ['أ', 'ب', 'ت', 'ث'],
-    },
-    {
-      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ج»',
-      'target': 'ج',
-      'items': ['ح', 'خ', 'ج', 'د'],
-    },
-    {
-      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «س»',
-      'target': 'س',
-      'items': ['ز', 'ر', 'ش', 'س'],
-    },
+  final List<ArcadeRoundData> _airplaneRounds = const [
+    ArcadeRoundData(
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ب»',
+      target: 'ب',
+      items: [
+        ArcadeChoiceItem(word: 'أ'),
+        ArcadeChoiceItem(word: 'ب'),
+        ArcadeChoiceItem(word: 'ت'),
+        ArcadeChoiceItem(word: 'ث'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ج»',
+      target: 'ج',
+      items: [
+        ArcadeChoiceItem(word: 'ح'),
+        ArcadeChoiceItem(word: 'خ'),
+        ArcadeChoiceItem(word: 'ج'),
+        ArcadeChoiceItem(word: 'د'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «س»',
+      target: 'س',
+      items: [
+        ArcadeChoiceItem(word: 'ز'),
+        ArcadeChoiceItem(word: 'ر'),
+        ArcadeChoiceItem(word: 'ش'),
+        ArcadeChoiceItem(word: 'س'),
+      ],
+    ),
   ];
 
-  final List> _rocketRounds = const [
-    {
-      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «قَمَرٌ» 🌙',
-      'target': 'قَمَرٌ',
-      'items': [
-        {'word': 'شَمْسٌ', 'emoji': '☀️', 'color': Color(0xFFF59E0B)},
-        {'word': 'قَمَرٌ', 'emoji': '🌙', 'color': Color(0xFF38BDF8)},
-        {'word': 'نَجْمٌ', 'emoji': '⭐', 'color': Color(0xFFEC4899)},
-        {'word': 'أَرْضٌ', 'emoji': '🌍', 'color': Color(0xFF10B981)},
+  final List<ArcadeRoundData> _rocketRounds = const [
+    ArcadeRoundData(
+      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «قَمَرٌ» 🌙',
+      target: 'قَمَرٌ',
+      items: [
+        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '☀️', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'قَمَرٌ', emoji: '🌙', color: Color(0xFF38BDF8)),
+        ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '⭐', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'أَرْضٌ', emoji: '🌍', color: Color(0xFF10B981)),
       ],
-    },
-    {
-      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «نَجْمٌ» ⭐',
-      'target': 'نَجْمٌ',
-      'items': [
-        {'word': 'نَجْمٌ', 'emoji': '⭐', 'color': Color(0xFFEAB308)},
-        {'word': 'سَحَابٌ', 'emoji': '☁️', 'color': Color(0xFF94A3B8)},
-        {'word': 'مَطَرٌ', 'emoji': '🌧️', 'color': Color(0xFF0284C7)},
-        {'word': 'رِيحٌ', 'emoji': '🌬️', 'color': Color(0xFF14B8A6)},
+    ),
+    ArcadeRoundData(
+      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «نَجْمٌ» ⭐',
+      target: 'نَجْمٌ',
+      items: [
+        ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '⭐', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'سَحَابٌ', emoji: '☁️', color: Color(0xFF94A3B8)),
+        ArcadeChoiceItem(word: 'مَطَرٌ', emoji: '🌧️', color: Color(0xFF0284C7)),
+        ArcadeChoiceItem(word: 'رِيحٌ', emoji: '🌬️', color: Color(0xFF14B8A6)),
       ],
-    },
-    {
-      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «أَرْضٌ» 🌍',
-      'target': 'أَرْضٌ',
-      'items': [
-        {'word': 'سَمَاءٌ', 'emoji': '🌌', 'color': Color(0xFF6366F1)},
-        {'word': 'بَحْرٌ', 'emoji': '🌊', 'color': Color(0xFF0EA5E9)},
-        {'word': 'أَرْضٌ', 'emoji': '🌍', 'color': Color(0xFF22C55E)},
-        {'word': 'نُورٌ', 'emoji': '✨', 'color': Color(0xFFF97316)},
+    ),
+    ArcadeRoundData(
+      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «أَرْضٌ» 🌍',
+      target: 'أَرْضٌ',
+      items: [
+        ArcadeChoiceItem(word: 'سَمَاءٌ', emoji: '🌌', color: Color(0xFF6366F1)),
+        ArcadeChoiceItem(word: 'بَحْرٌ', emoji: '🌊', color: Color(0xFF0EA5E9)),
+        ArcadeChoiceItem(word: 'أَرْضٌ', emoji: '🌍', color: Color(0xFF22C55E)),
+        ArcadeChoiceItem(word: 'نُورٌ', emoji: '✨', color: Color(0xFFF97316)),
       ],
-    },
+    ),
   ];
 
-  final List> _basketRounds = const [
-    {
-      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ ضِدَّ «كَبِيرٌ»: «صَغِيرٌ»',
-      'target': 'صَغِيرٌ',
-      'items': [
-        {'word': 'طَوِيلٌ', 'emoji': '🍌'},
-        {'word': 'صَغِيرٌ', 'emoji': '🍎'},
-        {'word': 'سَرِيعٌ', 'emoji': '🍊'},
-        {'word': 'قَوِيٌّ', 'emoji': '🍇'},
+  final List<ArcadeRoundData> _basketRounds = const [
+    ArcadeRoundData(
+      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ ضِدَّ «كَبِيرٌ»: «صَغِيرٌ»',
+      target: 'صَغِيرٌ',
+      items: [
+        ArcadeChoiceItem(word: 'طَوِيلٌ', emoji: '🍌'),
+        ArcadeChoiceItem(word: 'صَغِيرٌ', emoji: '🍎'),
+        ArcadeChoiceItem(word: 'سَرِيعٌ', emoji: '🍊'),
+        ArcadeChoiceItem(word: 'قَوِيٌّ', emoji: '🍇'),
       ],
-    },
-    {
-      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ جَمْعَ «قَلَمٌ»: «أَقْلَامٌ»',
-      'target': 'أَقْلَامٌ',
-      'items': [
-        {'word': 'أَقْلَامٌ', 'emoji': '🍓'},
-        {'word': 'كُتُبٌ', 'emoji': '🍐'},
-        {'word': 'أَشْجَارٌ', 'emoji': '🍑'},
-        {'word': 'بِحَارٌ', 'emoji': '🍒'},
+    ),
+    ArcadeRoundData(
+      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ جَمْعَ «قَلَمٌ»: «أَقْلَامٌ»',
+      target: 'أَقْلَامٌ',
+      items: [
+        ArcadeChoiceItem(word: 'أَقْلَامٌ', emoji: '🍓'),
+        ArcadeChoiceItem(word: 'كُتُبٌ', emoji: '🍐'),
+        ArcadeChoiceItem(word: 'أَشْجَارٌ', emoji: '🍑'),
+        ArcadeChoiceItem(word: 'بِحَارٌ', emoji: '🍒'),
       ],
-    },
-    {
-      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ: «الحَمْدُ لِلَّهِ»',
-      'target': 'الحَمْدُ لِلَّهِ',
-      'items': [
-        {'word': 'مَسَاءُ الخَيْرِ', 'emoji': '🍋'},
-        {'word': 'إِلَى اللِّقَاءِ', 'emoji': '🥝'},
-        {'word': 'الحَمْدُ لِلَّهِ', 'emoji': '🍎'},
-        {'word': 'أَهْلاً بِكَ', 'emoji': '🥭'},
+    ),
+    ArcadeRoundData(
+      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ: «الحَمْدُ لِلَّهِ»',
+      target: 'الحَمْدُ لِلَّهِ',
+      items: [
+        ArcadeChoiceItem(word: 'مَسَاءُ الخَيْرِ', emoji: '🍋'),
+        ArcadeChoiceItem(word: 'إِلَى اللِّقَاءِ', emoji: '🥝'),
+        ArcadeChoiceItem(word: 'الحَمْدُ لِلَّهِ', emoji: '🍎'),
+        ArcadeChoiceItem(word: 'أَهْلاً بِكَ', emoji: '🥭'),
       ],
-    },
+    ),
   ];
 
-  final List> _frogRounds = const [
-    {
-      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذَا وَلَدٌ»',
-      'target': 'هَذَا وَلَدٌ',
-      'items': ['هَذِهِ وَلَدٌ', 'هَذَا وَلَدٌ', 'هَؤُلَاءِ وَلَدٌ'],
-    },
-    {
-      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذِهِ بِنْتٌ»',
-      'target': 'هَذِهِ بِنْتٌ',
-      'items': ['هَذِهِ بِنْتٌ', 'هَذَا بِنْتٌ', 'هَذَانِ بِنْتٌ'],
-    },
-    {
-      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «نَحْنُ نَقْرَأُ»',
-      'target': 'نَحْنُ نَقْرَأُ',
-      'items': ['أَنَا نَقْرَأُ', 'هُوَ نَقْرَأُ', 'نَحْنُ نَقْرَأُ'],
-    },
+  final List<ArcadeRoundData> _frogRounds = const [
+    ArcadeRoundData(
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذَا وَلَدٌ»',
+      target: 'هَذَا وَلَدٌ',
+      items: [
+        ArcadeChoiceItem(word: 'هَذِهِ وَلَدٌ'),
+        ArcadeChoiceItem(word: 'هَذَا وَلَدٌ'),
+        ArcadeChoiceItem(word: 'هَؤُلَاءِ وَلَدٌ'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذِهِ بِنْتٌ»',
+      target: 'هَذِهِ بِنْتٌ',
+      items: [
+        ArcadeChoiceItem(word: 'هَذِهِ بِنْتٌ'),
+        ArcadeChoiceItem(word: 'هَذَا بِنْتٌ'),
+        ArcadeChoiceItem(word: 'هَذَانِ بِنْتٌ'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «نَحْنُ نَقْرَأُ»',
+      target: 'نَحْنُ نَقْرَأُ',
+      items: [
+        ArcadeChoiceItem(word: 'أَنَا نَقْرَأُ'),
+        ArcadeChoiceItem(word: 'هُوَ نَقْرَأُ'),
+        ArcadeChoiceItem(word: 'نَحْنُ نَقْرَأُ'),
+      ],
+    ),
   ];
 
   @override
@@ -3857,16 +3908,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildFishingStage() {
-    final Map<String, dynamic> data = _fishingRounds[_round % _fishingRounds.length];
-    final List> fishList =
-        (data['items'] as List).cast>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _fishingRounds[_round % _fishingRounds.length];
+    final List<ArcadeChoiceItem> fishList = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFF0284C7)),
+          _buildGameHeader(data.prompt, const Color(0xFF0284C7)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -3886,13 +3935,13 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(fishList.length, (int i) {
                       final double dy = math.sin((t * math.pi * 2) + i) * 18;
-                      final Map<String, dynamic> fish = fishList[i];
+                      final ArcadeChoiceItem fish = fishList[i];
                       return Transform.translate(
                         offset: Offset(0, dy),
                         child: GestureDetector(
                           onTap: () => _handleChoice(
-                            fish['word'] as String,
-                            target,
+                            fish.word,
+                            data.target,
                             _fishingRounds.length,
                           ),
                           child: Container(
@@ -3901,15 +3950,15 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                             decoration: BoxDecoration(
                               color: Colors.white.withAlpha(235),
                               shape: BoxShape.circle,
-                              border: Border.all(color: fish['color'] as Color, width: 4),
+                              border: Border.all(color: fish.color, width: 4),
                               boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(fish['emoji'] as String, style: const TextStyle(fontSize: 40)),
+                                Text(fish.emoji, style: const TextStyle(fontSize: 40)),
                                 Text(
-                                  fish['word'] as String,
+                                  fish.word,
                                   style: const TextStyle(
                                     fontSize: 21,
                                     fontWeight: FontWeight.bold,
@@ -3933,16 +3982,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildBalloonStage() {
-    final Map<String, dynamic> data = _balloonRounds[_round % _balloonRounds.length];
-    final List> balloons =
-        (data['items'] as List).cast>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _balloonRounds[_round % _balloonRounds.length];
+    final List<ArcadeChoiceItem> balloons = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFFEC4899)),
+          _buildGameHeader(data.prompt, const Color(0xFFEC4899)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -3962,14 +4009,13 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(balloons.length, (int i) {
                       final double dy = math.cos((t * math.pi * 2) + i * 1.3) * 20;
-                      final Map<String, dynamic> b = balloons[i];
-                      final Color c = b['color'] as Color;
+                      final ArcadeChoiceItem b = balloons[i];
                       return Transform.translate(
                         offset: Offset(0, dy),
                         child: GestureDetector(
                           onTap: () => _handleChoice(
-                            b['word'] as String,
-                            target,
+                            b.word,
+                            data.target,
                             _balloonRounds.length,
                           ),
                           child: Column(
@@ -3980,13 +4026,13 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                                 height: 155,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: c,
+                                  color: b.color,
                                   borderRadius: BorderRadius.circular(75),
                                   border: Border.all(color: Colors.white, width: 4),
                                   boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                                 ),
                                 child: Text(
-                                  b['word'] as String,
+                                  b.word,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     fontSize: 21,
@@ -3995,7 +4041,7 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                                   ),
                                 ),
                               ),
-                              Container(width: 3, height: 32, color: c),
+                              Container(width: 3, height: 32, color: b.color),
                             ],
                           ),
                         ),
@@ -4012,15 +4058,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildAirplaneStage() {
-    final Map<String, dynamic> data = _airplaneRounds[_round % _airplaneRounds.length];
-    final List<String> letters = (data['items'] as List).cast<String>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _airplaneRounds[_round % _airplaneRounds.length];
+    final List<ArcadeChoiceItem> letters = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFF0EA5E9)),
+          _buildGameHeader(data.prompt, const Color(0xFF0EA5E9)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -4040,13 +4085,13 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(letters.length, (int i) {
                       final double dx = math.sin((t * math.pi * 2) + i) * 10;
-                      final String letter = letters[i];
+                      final ArcadeChoiceItem letter = letters[i];
                       return Transform.translate(
                         offset: Offset(dx, 0),
                         child: GestureDetector(
                           onTap: () => _handleChoice(
-                            letter,
-                            target,
+                            letter.word,
+                            data.target,
                             _airplaneRounds.length,
                           ),
                           child: Container(
@@ -4063,7 +4108,7 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                               children: [
                                 const Text('☁️✈️', style: TextStyle(fontSize: 28)),
                                 Text(
-                                  letter,
+                                  letter.word,
                                   style: const TextStyle(
                                     fontSize: 34,
                                     fontWeight: FontWeight.bold,
@@ -4087,16 +4132,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildRocketStage() {
-    final Map<String, dynamic> data = _rocketRounds[_round % _rocketRounds.length];
-    final List> planets =
-        (data['items'] as List).cast>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _rocketRounds[_round % _rocketRounds.length];
+    final List<ArcadeChoiceItem> planets = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFF7C3AED)),
+          _buildGameHeader(data.prompt, const Color(0xFF7C3AED)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -4114,12 +4157,11 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(planets.length, (int i) {
-                      final Map<String, dynamic> p = planets[i];
-                      final Color c = p['color'] as Color;
+                      final ArcadeChoiceItem p = planets[i];
                       return GestureDetector(
                         onTap: () => _handleChoice(
-                          p['word'] as String,
-                          target,
+                          p.word,
+                          data.target,
                           _rocketRounds.length,
                         ),
                         child: Container(
@@ -4127,15 +4169,15 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                           height: 140,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: c.withAlpha(55),
-                            border: Border.all(color: c, width: 4),
+                            color: p.color.withAlpha(55),
+                            border: Border.all(color: p.color, width: 4),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(p['emoji'] as String, style: const TextStyle(fontSize: 42)),
+                              Text(p.emoji, style: const TextStyle(fontSize: 42)),
                               Text(
-                                p['word'] as String,
+                                p.word,
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -4159,16 +4201,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildBasketStage() {
-    final Map<String, dynamic> data = _basketRounds[_round % _basketRounds.length];
-    final List> fruits =
-        (data['items'] as List).cast>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _basketRounds[_round % _basketRounds.length];
+    final List<ArcadeChoiceItem> fruits = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFF16A34A)),
+          _buildGameHeader(data.prompt, const Color(0xFF16A34A)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -4186,11 +4226,11 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(fruits.length, (int i) {
-                      final Map<String, dynamic> f = fruits[i];
+                      final ArcadeChoiceItem f = fruits[i];
                       return GestureDetector(
                         onTap: () => _handleChoice(
-                          f['word'] as String,
-                          target,
+                          f.word,
+                          data.target,
                           _basketRounds.length,
                         ),
                         child: Container(
@@ -4203,9 +4243,9 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                           ),
                           child: Column(
                             children: [
-                              Text(f['emoji'] as String, style: const TextStyle(fontSize: 42)),
+                              Text(f.emoji, style: const TextStyle(fontSize: 42)),
                               Text(
-                                f['word'] as String,
+                                f.word,
                                 style: const TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -4229,15 +4269,14 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
   }
 
   Widget _buildFrogStage() {
-    final Map<String, dynamic> data = _frogRounds[_round % _frogRounds.length];
-    final List<String> pads = (data['items'] as List).cast<String>();
-    final String target = data['target'] as String;
+    final ArcadeRoundData data = _frogRounds[_round % _frogRounds.length];
+    final List<ArcadeChoiceItem> pads = data.items;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
       child: Column(
         children: [
-          _buildGameHeader(data['prompt'] as String, const Color(0xFF0D9488)),
+          _buildGameHeader(data.prompt, const Color(0xFF0D9488)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -4255,11 +4294,11 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: List.generate(pads.length, (int i) {
-                      final String padText = pads[i];
+                      final ArcadeChoiceItem pad = pads[i];
                       return GestureDetector(
                         onTap: () => _handleChoice(
-                          padText,
-                          target,
+                          pad.word,
+                          data.target,
                           _frogRounds.length,
                         ),
                         child: Container(
@@ -4271,7 +4310,7 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                             boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
                           ),
                           child: Text(
-                            '🪷 $padText',
+                            '🪷 ${pad.word}',
                             style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
