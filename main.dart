@@ -3625,13 +3625,15 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
   }
 }
 
-class _ArcadeGameStage extends StatefulWidget {
+  class _ArcadeGameStage extends StatefulWidget {
   final int gameIndex;
   final void Function(String msg, int pts, {String soundFile}) onReward;
+  final VoidCallback onExit;
 
   const _ArcadeGameStage({
     required this.gameIndex,
     required this.onReward,
+    required this.onExit,
   });
 
   @override
@@ -3639,201 +3641,327 @@ class _ArcadeGameStage extends StatefulWidget {
 }
 
 class _ArcadeGameStageState extends State<_ArcadeGameStage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _loopCtrl;
+  late final AnimationController _actionCtrl;
+  final AudioPlayer _fxPlayer = AudioPlayer();
+
   int _round = 0;
+  int _score = 0;
+  bool _isVictory = false;
+  int? _activeItemIndex;
+  bool _isPopping = false;
+  bool _isWrongShake = false;
 
   final List<ArcadeRoundData> _fishingRounds = const [
     ArcadeRoundData(
-      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «أَسَدٌ» 🦁',
-      target: 'أَسَدٌ',
+      prompt: 'اصْطَدِ السَّمَكَةَ الذَّهَبِيَّةَ! 🐠',
+      target: 'ذَهَبِيَّةٌ',
       items: [
-        ArcadeChoiceItem(word: 'أَسَدٌ', emoji: '🐠', color: Color(0xFFF59E0B)),
-        ArcadeChoiceItem(word: 'بَحْرٌ', emoji: '🐟', color: Color(0xFF3B82F6)),
-        ArcadeChoiceItem(word: 'قَمَرٌ', emoji: '🐡', color: Color(0xFFEC4899)),
-        ArcadeChoiceItem(word: 'شَجَرٌ', emoji: '🐳', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'ذَهَبِيَّةٌ', emoji: '🐠', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'زَرْقَاءُ', emoji: '🐟', color: Color(0xFF3B82F6)),
+        ArcadeChoiceItem(word: 'مُنْتَفِخَةٌ', emoji: '🐡', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'حُوتٌ', emoji: '🐳', color: Color(0xFF10B981)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «كِتَابٌ» 📖',
-      target: 'كِتَابٌ',
+      prompt: 'اصْطَدِ الدُّلْفِينَ المَرِحَ! 🐬',
+      target: 'دُلْفِينٌ',
       items: [
-        ArcadeChoiceItem(word: 'قَلَمٌ', emoji: '🐟', color: Color(0xFF8B5CF6)),
-        ArcadeChoiceItem(word: 'كِتَابٌ', emoji: '🐠', color: Color(0xFFEF4444)),
-        ArcadeChoiceItem(word: 'بَيْتٌ', emoji: '🐡', color: Color(0xFF06B6D4)),
-        ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '🐬', color: Color(0xFFF97316)),
+        ArcadeChoiceItem(word: 'سَلْطَعُونٌ', emoji: '🦀', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'دُلْفِينٌ', emoji: '🐬', color: Color(0xFF0284C7)),
+        ArcadeChoiceItem(word: 'سَمَكَةٌ', emoji: '🐟', color: Color(0xFF8B5CF6)),
+        ArcadeChoiceItem(word: 'قَوْقَعَةٌ', emoji: '🐚', color: Color(0xFFF97316)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «شَمْسٌ» ☀️',
-      target: 'شَمْسٌ',
+      prompt: 'اصْطَدِ الأُخْطُبُوطَ العَجِيبَ! 🐙',
+      target: 'أُخْطُبُوطٌ',
       items: [
-        ArcadeChoiceItem(word: 'لَيْلٌ', emoji: '🐳', color: Color(0xFF6366F1)),
-        ArcadeChoiceItem(word: 'مَطَرٌ', emoji: '🐟', color: Color(0xFF0EA5E9)),
-        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '🐠', color: Color(0xFFEAB308)),
-        ArcadeChoiceItem(word: 'غَيْمٌ', emoji: '🐡', color: Color(0xFF14B8A6)),
+        ArcadeChoiceItem(word: 'نَجْمُ البَحْرِ', emoji: '⭐', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'سَمَكَةٌ', emoji: '🐠', color: Color(0xFF0EA5E9)),
+        ArcadeChoiceItem(word: 'أُخْطُبُوطٌ', emoji: '🐙', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'سُلَحْفَاةٌ', emoji: '🐢', color: Color(0xFF14B8A6)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'اصْطَدِ السُّلَحْفَاةَ البَحْرِيَّةَ! 🐢',
+      target: 'سُلَحْفَاةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'سُلَحْفَاةٌ', emoji: '🐢', color: Color(0xFF16A34A)),
+        ArcadeChoiceItem(word: 'قِرْشٌ', emoji: '🦈', color: Color(0xFF64748B)),
+        ArcadeChoiceItem(word: 'دُلْفِينٌ', emoji: '🐬', color: Color(0xFF38BDF8)),
+        ArcadeChoiceItem(word: 'سَلْطَعُونٌ', emoji: '🦀', color: Color(0xFFF97316)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: اصْطَدِ الحُوتَ الأَزْرَقَ! 🐳',
+      target: 'حُوتٌ أَزْرَقُ',
+      items: [
+        ArcadeChoiceItem(word: 'سَمَكَةٌ', emoji: '🐟', color: Color(0xFF6366F1)),
+        ArcadeChoiceItem(word: 'أُخْطُبُوطٌ', emoji: '🐙', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'حُوتٌ أَزْرَقُ', emoji: '🐳', color: Color(0xFF0284C7)),
+        ArcadeChoiceItem(word: 'قَوْقَعَةٌ', emoji: '🐚', color: Color(0xFFF59E0B)),
       ],
     ),
   ];
 
   final List<ArcadeRoundData> _balloonRounds = const [
     ArcadeRoundData(
-      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «تُفَّاحَةٌ» 🍎',
-      target: 'تُفَّاحَةٌ',
+      prompt: 'فَرْقِعِ البَالُونَ الأَحْمَرَ! 🔴',
+      target: 'أَحْمَرُ',
       items: [
-        ArcadeChoiceItem(word: 'مَوْزَةٌ', color: Color(0xFFEAB308)),
-        ArcadeChoiceItem(word: 'تُفَّاحَةٌ', color: Color(0xFFEF4444)),
-        ArcadeChoiceItem(word: 'عِنَبٌ', color: Color(0xFF8B5CF6)),
-        ArcadeChoiceItem(word: 'بُرْتُقَالٌ', color: Color(0xFFF97316)),
+        ArcadeChoiceItem(word: 'أَصْفَرُ', emoji: '🍋', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'أَحْمَرُ', emoji: '🍎', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'بَنَفْسَجِيٌّ', emoji: '🍇', color: Color(0xFF8B5CF6)),
+        ArcadeChoiceItem(word: 'بُرْتُقَالِيٌّ', emoji: '🍊', color: Color(0xFFF97316)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «عُصْفُورٌ» 🐦',
-      target: 'عُصْفُورٌ',
+      prompt: 'فَرْقِعْ بَالُونَ الفَرَاشَةِ! 🦋',
+      target: 'فَرَاشَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'عُصْفُورٌ', color: Color(0xFF06B6D4)),
-        ArcadeChoiceItem(word: 'أَرْنَبٌ', color: Color(0xFFEC4899)),
-        ArcadeChoiceItem(word: 'حِصَانٌ', color: Color(0xFF10B981)),
-        ArcadeChoiceItem(word: 'غَزَالٌ', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'فَرَاشَةٌ', emoji: '🦋', color: Color(0xFF06B6D4)),
+        ArcadeChoiceItem(word: 'أَرْنَبٌ', emoji: '🐰', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'عُصْفُورٌ', emoji: '🐦', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'نَحْلَةٌ', emoji: '🐝', color: Color(0xFFF59E0B)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «زَهْرَةٌ» 🌸',
+      prompt: 'فَرْقِعْ بَالُونَ الزَّهْرَةِ! 🌸',
       target: 'زَهْرَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'نَهْرٌ', color: Color(0xFF3B82F6)),
-        ArcadeChoiceItem(word: 'جَبَلٌ', color: Color(0xFF64748B)),
-        ArcadeChoiceItem(word: 'زَهْرَةٌ', color: Color(0xFFEC4899)),
-        ArcadeChoiceItem(word: 'رَمْلٌ', color: Color(0xFFD97706)),
+        ArcadeChoiceItem(word: 'شَجَرَةٌ', emoji: '🌳', color: Color(0xFF16A34A)),
+        ArcadeChoiceItem(word: 'غَيْمَةٌ', emoji: '☁️', color: Color(0xFF64748B)),
+        ArcadeChoiceItem(word: 'زَهْرَةٌ', emoji: '🌸', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '☀️', color: Color(0xFFD97706)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'فَرْقِعْ بَالُونَ النَّجْمَةِ! ⭐',
+      target: 'نَجْمَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'قَمَرٌ', emoji: '🌙', color: Color(0xFF3B82F6)),
+        ArcadeChoiceItem(word: 'نَجْمَةٌ', emoji: '⭐', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'سَحَابَةٌ', emoji: '⛅', color: Color(0xFF0EA5E9)),
+        ArcadeChoiceItem(word: 'قَوْسُ قُزَحَ', emoji: '🌈', color: Color(0xFF8B5CF6)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: فَرْقِعْ بَالُونَ التَّاجِ الذَّهَبِيِّ! 👑',
+      target: 'تَاجٌ ذَهَبِيٌّ',
+      items: [
+        ArcadeChoiceItem(word: 'كُرَةٌ', emoji: '⚽', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'هَدِيَّةٌ', emoji: '🎁', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'قَلْبٌ', emoji: '❤️', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'تَاجٌ ذَهَبِيٌّ', emoji: '👑', color: Color(0xFFD97706)),
       ],
     ),
   ];
 
   final List<ArcadeRoundData> _airplaneRounds = const [
     ArcadeRoundData(
-      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ب»',
-      target: 'ب',
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ غَيْمَةِ الأَسَدِ! 🦁',
+      target: 'أَسَدٌ',
       items: [
-        ArcadeChoiceItem(word: 'أ'),
-        ArcadeChoiceItem(word: 'ب'),
-        ArcadeChoiceItem(word: 'ت'),
-        ArcadeChoiceItem(word: 'ث'),
+        ArcadeChoiceItem(word: 'أَرْنَبٌ', emoji: '🐰'),
+        ArcadeChoiceItem(word: 'أَسَدٌ', emoji: '🦁'),
+        ArcadeChoiceItem(word: 'قِطٌّ', emoji: '🐱'),
+        ArcadeChoiceItem(word: 'بَطَّةٌ', emoji: '🦆'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ج»',
-      target: 'ج',
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ غَيْمَةِ العُصْفُورِ! 🐦',
+      target: 'عُصْفُورٌ',
       items: [
-        ArcadeChoiceItem(word: 'ح'),
-        ArcadeChoiceItem(word: 'خ'),
-        ArcadeChoiceItem(word: 'ج'),
-        ArcadeChoiceItem(word: 'د'),
+        ArcadeChoiceItem(word: 'سَمَكَةٌ', emoji: '🐟'),
+        ArcadeChoiceItem(word: 'سُلَحْفَاةٌ', emoji: '🐢'),
+        ArcadeChoiceItem(word: 'عُصْفُورٌ', emoji: '🐦'),
+        ArcadeChoiceItem(word: 'نَمْلَةٌ', emoji: '🐜'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «س»',
-      target: 'س',
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ قَوْسِ قُزَحَ! 🌈',
+      target: 'قَوْسُ قُزَحَ',
       items: [
-        ArcadeChoiceItem(word: 'ز'),
-        ArcadeChoiceItem(word: 'ر'),
-        ArcadeChoiceItem(word: 'ش'),
-        ArcadeChoiceItem(word: 'س'),
+        ArcadeChoiceItem(word: 'مَطَرٌ', emoji: '🌧️'),
+        ArcadeChoiceItem(word: 'رِيَاحٌ', emoji: '🌬️'),
+        ArcadeChoiceItem(word: 'بَرْقٌ', emoji: '⚡'),
+        ArcadeChoiceItem(word: 'قَوْسُ قُزَحَ', emoji: '🌈'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ الشَّمْسِ المُشْرِقَةِ! ☀️',
+      target: 'شَمْسٌ',
+      items: [
+        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '☀️'),
+        ArcadeChoiceItem(word: 'لَيْلٌ', emoji: '🌃'),
+        ArcadeChoiceItem(word: 'ثَلْجٌ', emoji: '❄️'),
+        ArcadeChoiceItem(word: 'غَيْمَةٌ', emoji: '☁️'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: حَلِّقْ نَحْوَ غَيْمَةِ الكَنْزِ! 💎',
+      target: 'كَنْزٌ',
+      items: [
+        ArcadeChoiceItem(word: 'حَجَرٌ', emoji: '🪨'),
+        ArcadeChoiceItem(word: 'كَنْزٌ', emoji: '💎'),
+        ArcadeChoiceItem(word: 'وَرَقَةٌ', emoji: '🍃'),
+        ArcadeChoiceItem(word: 'رَمْلٌ', emoji: '🏜️'),
       ],
     ),
   ];
 
   final List<ArcadeRoundData> _rocketRounds = const [
     ArcadeRoundData(
-      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «قَمَرٌ» 🌙',
-      target: 'قَمَرٌ',
+      prompt: 'أَطْلِقِ الصَّارُوخَ إِلَى القَمَرِ المُنِيرِ! 🌙',
+      target: 'القَمَرُ',
       items: [
-        ArcadeChoiceItem(word: 'شَمْسٌ', emoji: '☀️', color: Color(0xFFF59E0B)),
-        ArcadeChoiceItem(word: 'قَمَرٌ', emoji: '🌙', color: Color(0xFF38BDF8)),
-        ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '⭐', color: Color(0xFFEC4899)),
-        ArcadeChoiceItem(word: 'أَرْضٌ', emoji: '🌍', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'الشَّمْسُ', emoji: '☀️', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'القَمَرُ', emoji: '🌙', color: Color(0xFF38BDF8)),
+        ArcadeChoiceItem(word: 'النَّجْمُ', emoji: '⭐', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'الأَرْضُ', emoji: '🌍', color: Color(0xFF10B981)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «نَجْمٌ» ⭐',
-      target: 'نَجْمٌ',
+      prompt: 'أَطْلِقِ الصَّارُوخَ إِلَى كَوْكَبِ الأَرْضِ! 🌍',
+      target: 'الأَرْضُ',
       items: [
+        ArcadeChoiceItem(word: 'الأَرْضُ', emoji: '🌍', color: Color(0xFF22C55E)),
+        ArcadeChoiceItem(word: 'زُحَلُ', emoji: '🪐', color: Color(0xFFEAB308)),
+        ArcadeChoiceItem(word: 'مُذَنَّبٌ', emoji: '☄️', color: Color(0xFFF97316)),
+        ArcadeChoiceItem(word: 'سَحَابَةٌ', emoji: '☁️', color: Color(0xFF94A3B8)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'أَطْلِقِ الصَّارُوخَ إِلَى كَوْكَبِ زُحَلَ! 🪐',
+      target: 'زُحَلُ',
+      items: [
+        ArcadeChoiceItem(word: 'القَمَرُ', emoji: '🌙', color: Color(0xFF38BDF8)),
+        ArcadeChoiceItem(word: 'الشَّمْسُ', emoji: '☀️', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'زُحَلُ', emoji: '🪐', color: Color(0xFFA855F7)),
         ArcadeChoiceItem(word: 'نَجْمٌ', emoji: '⭐', color: Color(0xFFEAB308)),
-        ArcadeChoiceItem(word: 'سَحَابٌ', emoji: '☁️', color: Color(0xFF94A3B8)),
-        ArcadeChoiceItem(word: 'مَطَرٌ', emoji: '🌧️', color: Color(0xFF0284C7)),
-        ArcadeChoiceItem(word: 'رِيحٌ', emoji: '🌬️', color: Color(0xFF14B8A6)),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «أَرْضٌ» 🌍',
-      target: 'أَرْضٌ',
+      prompt: 'أَطْلِقِ الصَّارُوخَ إِلَى النَّجْمِ اللَّامِعِ! 🌟',
+      target: 'النَّجْمُ',
       items: [
-        ArcadeChoiceItem(word: 'سَمَاءٌ', emoji: '🌌', color: Color(0xFF6366F1)),
-        ArcadeChoiceItem(word: 'بَحْرٌ', emoji: '🌊', color: Color(0xFF0EA5E9)),
-        ArcadeChoiceItem(word: 'أَرْضٌ', emoji: '🌍', color: Color(0xFF22C55E)),
-        ArcadeChoiceItem(word: 'نُورٌ', emoji: '✨', color: Color(0xFFF97316)),
+        ArcadeChoiceItem(word: 'مُذَنَّبٌ', emoji: '☄️', color: Color(0xFFEF4444)),
+        ArcadeChoiceItem(word: 'النَّجْمُ', emoji: '🌟', color: Color(0xFFFACC15)),
+        ArcadeChoiceItem(word: 'الأَرْضُ', emoji: '🌍', color: Color(0xFF10B981)),
+        ArcadeChoiceItem(word: 'غَيْمَةٌ', emoji: '☁️', color: Color(0xFF64748B)),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: انْطَلِقْ إِلَى المَجَرَّةِ البَعِيدَةِ! 🌌',
+      target: 'المَجَرَّةُ',
+      items: [
+        ArcadeChoiceItem(word: 'القَمَرُ', emoji: '🌙', color: Color(0xFF38BDF8)),
+        ArcadeChoiceItem(word: 'زُحَلُ', emoji: '🪐', color: Color(0xFFF59E0B)),
+        ArcadeChoiceItem(word: 'المَجَرَّةُ', emoji: '🌌', color: Color(0xFFEC4899)),
+        ArcadeChoiceItem(word: 'الأَرْضُ', emoji: '🌍', color: Color(0xFF22C55E)),
       ],
     ),
   ];
 
   final List<ArcadeRoundData> _basketRounds = const [
     ArcadeRoundData(
-      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ ضِدَّ «كَبِيرٌ»: «صَغِيرٌ»',
-      target: 'صَغِيرٌ',
+      prompt: 'الْتَقِطِ التُّفَّاحَةَ الحَمْرَاءَ قَبْلَ أَنْ تَسْقُطَ! 🍎',
+      target: 'تُفَّاحَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'طَوِيلٌ', emoji: '🍌'),
-        ArcadeChoiceItem(word: 'صَغِيرٌ', emoji: '🍎'),
-        ArcadeChoiceItem(word: 'سَرِيعٌ', emoji: '🍊'),
-        ArcadeChoiceItem(word: 'قَوِيٌّ', emoji: '🍇'),
+        ArcadeChoiceItem(word: 'مَوْزَةٌ', emoji: '🍌'),
+        ArcadeChoiceItem(word: 'تُفَّاحَةٌ', emoji: '🍎'),
+        ArcadeChoiceItem(word: 'بُرْتُقَالَةٌ', emoji: '🍊'),
+        ArcadeChoiceItem(word: 'عِنَبٌ', emoji: '🍇'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ جَمْعَ «قَلَمٌ»: «أَقْلَامٌ»',
-      target: 'أَقْلَامٌ',
+      prompt: 'الْتَقِطِ المَوْزَةَ الصَّفْرَاءَ! 🍌',
+      target: 'مَوْزَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'أَقْلَامٌ', emoji: '🍓'),
-        ArcadeChoiceItem(word: 'كُتُبٌ', emoji: '🍐'),
-        ArcadeChoiceItem(word: 'أَشْجَارٌ', emoji: '🍑'),
-        ArcadeChoiceItem(word: 'بِحَارٌ', emoji: '🍒'),
+        ArcadeChoiceItem(word: 'مَوْزَةٌ', emoji: '🍌'),
+        ArcadeChoiceItem(word: 'فَرَاوِلَةٌ', emoji: '🍓'),
+        ArcadeChoiceItem(word: 'كُمَّثْرَى', emoji: '🍐'),
+        ArcadeChoiceItem(word: 'كَرَزٌ', emoji: '🍒'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ: «الحَمْدُ لِلَّهِ»',
-      target: 'الحَمْدُ لِلَّهِ',
+      prompt: 'الْتَقِطِ الفَرَاوِلَةَ اللَّذِيذَةَ! 🍓',
+      target: 'فَرَاوِلَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'مَسَاءُ الخَيْرِ', emoji: '🍋'),
-        ArcadeChoiceItem(word: 'إِلَى اللِّقَاءِ', emoji: '🥝'),
-        ArcadeChoiceItem(word: 'الحَمْدُ لِلَّهِ', emoji: '🍎'),
-        ArcadeChoiceItem(word: 'أَهْلاً بِكَ', emoji: '🥭'),
+        ArcadeChoiceItem(word: 'لَيْمُونَةٌ', emoji: '🍋'),
+        ArcadeChoiceItem(word: 'أَنَانَاسٌ', emoji: '🍍'),
+        ArcadeChoiceItem(word: 'فَرَاوِلَةٌ', emoji: '🍓'),
+        ArcadeChoiceItem(word: 'مَانْجُو', emoji: '🥭'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'الْتَقِطِ البُرْتُقَالَةَ الطَّازَجَةَ! 🍊',
+      target: 'بُرْتُقَالَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'عِنَبٌ', emoji: '🍇'),
+        ArcadeChoiceItem(word: 'بُرْتُقَالَةٌ', emoji: '🍊'),
+        ArcadeChoiceItem(word: 'تُفَّاحَةٌ', emoji: '🍎'),
+        ArcadeChoiceItem(word: 'كَرَزٌ', emoji: '🍒'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: الْتَقِطِ البِطِّيخَةَ الكَبِيرَةَ! 🍉',
+      target: 'بِطِّيخَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'مَوْزَةٌ', emoji: '🍌'),
+        ArcadeChoiceItem(word: 'فَرَاوِلَةٌ', emoji: '🍓'),
+        ArcadeChoiceItem(word: 'لَيْمُونَةٌ', emoji: '🍋'),
+        ArcadeChoiceItem(word: 'بِطِّيخَةٌ', emoji: '🍉'),
       ],
     ),
   ];
 
   final List<ArcadeRoundData> _frogRounds = const [
     ArcadeRoundData(
-      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذَا وَلَدٌ»',
-      target: 'هَذَا وَلَدٌ',
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى وَرَقَةِ الزَّهْرَةِ! 🌸',
+      target: 'زَهْرَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'هَذِهِ وَلَدٌ'),
-        ArcadeChoiceItem(word: 'هَذَا وَلَدٌ'),
-        ArcadeChoiceItem(word: 'هَؤُلَاءِ وَلَدٌ'),
+        ArcadeChoiceItem(word: 'حَجَرٌ', emoji: '🪨'),
+        ArcadeChoiceItem(word: 'زَهْرَةٌ', emoji: '🌸'),
+        ArcadeChoiceItem(word: 'غُصْنٌ', emoji: '🌿'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذِهِ بِنْتٌ»',
-      target: 'هَذِهِ بِنْتٌ',
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى وَرَقَةِ السَّمَكَةِ! 🐟',
+      target: 'سَمَكَةٌ',
       items: [
-        ArcadeChoiceItem(word: 'هَذِهِ بِنْتٌ'),
-        ArcadeChoiceItem(word: 'هَذَا بِنْتٌ'),
-        ArcadeChoiceItem(word: 'هَذَانِ بِنْتٌ'),
+        ArcadeChoiceItem(word: 'سَمَكَةٌ', emoji: '🐟'),
+        ArcadeChoiceItem(word: 'قَوْقَعَةٌ', emoji: '🐚'),
+        ArcadeChoiceItem(word: 'وَرَقَةٌ', emoji: '🍃'),
       ],
     ),
     ArcadeRoundData(
-      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «نَحْنُ نَقْرَأُ»',
-      target: 'نَحْنُ نَقْرَأُ',
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى وَرَقَةِ البَطَّةِ! 🦆',
+      target: 'بَطَّةٌ',
       items: [
-        ArcadeChoiceItem(word: 'أَنَا نَقْرَأُ'),
-        ArcadeChoiceItem(word: 'هُوَ نَقْرَأُ'),
-        ArcadeChoiceItem(word: 'نَحْنُ نَقْرَأُ'),
+        ArcadeChoiceItem(word: 'نَمْلَةٌ', emoji: '🐜'),
+        ArcadeChoiceItem(word: 'نَحْلَةٌ', emoji: '🐝'),
+        ArcadeChoiceItem(word: 'بَطَّةٌ', emoji: '🦆'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'اقْفِزْ بِالضِّفْدَعِ إِلَى وَرَقَةِ الفَرَاشَةِ! 🦋',
+      target: 'فَرَاشَةٌ',
+      items: [
+        ArcadeChoiceItem(word: 'فَرَاشَةٌ', emoji: '🦋'),
+        ArcadeChoiceItem(word: 'حَجَرٌ', emoji: '🪨'),
+        ArcadeChoiceItem(word: 'عُشْبٌ', emoji: '🌱'),
+      ],
+    ),
+    ArcadeRoundData(
+      prompt: 'المَرْحَلَةُ الأَخِيرَةُ: اقْفِزْ إِلَى التَّاجِ الذَّهَبِيِّ! 👑',
+      target: 'تَاجٌ ذَهَبِيٌّ',
+      items: [
+        ArcadeChoiceItem(word: 'وَرَقَةٌ', emoji: '🍃'),
+        ArcadeChoiceItem(word: 'تَاجٌ ذَهَبِيٌّ', emoji: '👑'),
+        ArcadeChoiceItem(word: 'زَهْرَةٌ', emoji: '🌷'),
       ],
     ),
   ];
@@ -3843,36 +3971,851 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
     super.initState();
     _loopCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 4),
+      duration: const Duration(seconds: 6),
     )..repeat();
+    _actionCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 560),
+    );
   }
 
   @override
   void dispose() {
     _loopCtrl.dispose();
+    _actionCtrl.dispose();
+    _fxPlayer.dispose();
     super.dispose();
   }
 
-  void _handleChoice(String picked, String target, int totalRounds) {
-    if (picked == target) {
-      widget.onReward(
-        '🎉 أَحْسَنْتَ يَا بَطَلُ! إِجَابَةٌ صَحِيحَةٌ +15 نَجْمَةً!',
-        15,
-        soundFile: 'bravo.mp3',
+  Uint8List _generateArcadeWav({required bool isPop, required bool isWin}) {
+    const int sampleRate = 22050;
+    final double secs = isWin ? 0.36 : 0.18;
+    final int numSamples = (sampleRate * secs).toInt();
+    final ByteData buffer = ByteData(44 + numSamples);
+
+    void writeStr(int offset, String s) {
+      for (int i = 0; i < s.length; i++) {
+        buffer.setUint8(offset + i, s.codeUnitAt(i));
+      }
+    }
+
+    writeStr(0, 'RIFF');
+    buffer.setUint32(4, 36 + numSamples, Endian.little);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    buffer.setUint32(16, 16, Endian.little);
+    buffer.setUint16(20, 1, Endian.little);
+    buffer.setUint16(22, 1, Endian.little);
+    buffer.setUint32(24, sampleRate, Endian.little);
+    buffer.setUint32(28, sampleRate, Endian.little);
+    buffer.setUint16(32, 1, Endian.little);
+    buffer.setUint16(34, 8, Endian.little);
+    writeStr(36, 'data');
+    buffer.setUint32(40, numSamples, Endian.little);
+
+    for (int i = 0; i < numSamples; i++) {
+      final double t = i / sampleRate;
+      final double progress = i / numSamples;
+      final double env = math.sin(progress * math.pi);
+      double freq;
+      if (isWin) {
+        if (progress < 0.33) {
+          freq = 523.25;
+        } else if (progress < 0.66) {
+          freq = 659.25;
+        } else {
+          freq = 783.99;
+        }
+      } else if (isPop) {
+        freq = 320.0 + (progress * 580.0);
+      } else {
+        freq = 220.0 - (progress * 80.0);
+      }
+      final double wave = math.sin(2.0 * math.pi * freq * t);
+      final int sample = (128 + (wave * env * 110)).clamp(0, 255).toInt();
+      buffer.setUint8(44 + i, sample);
+    }
+    return buffer.buffer.asUint8List();
+  }
+
+  Future<void> _playArcadeFx({required bool isPop, bool isWin = false}) async {
+    try {
+      await _fxPlayer.stop();
+      await _fxPlayer.setReleaseMode(ReleaseMode.stop);
+      await _fxPlayer.play(
+        BytesSource(_generateArcadeWav(isPop: isPop, isWin: isWin)),
+        volume: 1.0,
       );
+    } catch (_) {}
+  }
+
+  void _handleChoice(int index, String picked, String target, int totalRounds) {
+    if (_isPopping || _isVictory) return;
+
+    if (picked == target) {
+      final bool isFinalStage = (_round + 1) >= totalRounds;
+      _playArcadeFx(isPop: true, isWin: isFinalStage);
+
       setState(() {
-        _round = (_round + 1) % totalRounds;
+        _activeItemIndex = index;
+        _isPopping = true;
+        _score += 20;
+      });
+
+      _actionCtrl.forward(from: 0.0);
+
+      Future.delayed(const Duration(milliseconds: 680), () {
+        if (!mounted) return;
+        if (isFinalStage) {
+          setState(() {
+            _isPopping = false;
+            _activeItemIndex = null;
+            _isVictory = true;
+          });
+          widget.onReward(
+            '🏆 مَبْرُوكٌ يَا بَطَلُ! أَنْهَيْتَ اللُّعْبَةَ بِنَجَاحٍ +50 نَجْمَةً!',
+            50,
+            soundFile: 'bravo.mp3',
+          );
+        } else {
+          setState(() {
+            _isPopping = false;
+            _activeItemIndex = null;
+            _round += 1;
+          });
+        }
       });
     } else {
-      widget.onReward(
-        'حَاوِلْ مَرَّةً أُخْرَى! اخْتَرِ الكَلِمَةَ المَطْلُوبَةَ فِي الأَعْلَى!',
-        0,
-        soundFile: 'try_again.mp3',
-      );
+      _playArcadeFx(isPop: false);
+      setState(() {
+        _activeItemIndex = index;
+        _isWrongShake = true;
+      });
+      Future.delayed(const Duration(milliseconds: 420), () {
+        if (!mounted) return;
+        setState(() {
+          _isWrongShake = false;
+          _activeItemIndex = null;
+        });
+      });
+    }
+  }
+
+  Color _getGameAccent() {
+    switch (widget.gameIndex) {
+      case 0:
+        return const Color(0xFF0284C7);
+      case 1:
+        return const Color(0xFFEC4899);
+      case 2:
+        return const Color(0xFF0EA5E9);
+      case 3:
+        return const Color(0xFF7C3AED);
+      case 4:
+        return const Color(0xFF16A34A);
+      default:
+        return const Color(0xFF0D9488);
     }
   }
 
   @override
+  Widget build(BuildContext context) {
+    if (_isVictory) {
+      return _buildVictoryCelebrationScreen(_getGameAccent());
+    }
+    switch (widget.gameIndex) {
+      case 0:
+        return _buildFishingStage();
+      case 1:
+        return _buildBalloonStage();
+      case 2:
+        return _buildAirplaneStage();
+      case 3:
+        return _buildRocketStage();
+      case 4:
+        return _buildBasketStage();
+      default:
+        return _buildFrogStage();
+    }
+  }
+
+  Widget _buildVictoryCelebrationScreen(Color accent) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(44, 10, 44, 18),
+      child: AnimatedBuilder(
+        animation: _loopCtrl,
+        builder: (BuildContext context, _) {
+          final double bounce = math.sin(_loopCtrl.value * math.pi * 4).abs() * -12;
+          return Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFFFFFF), Color(0xFFFEF3C7), Color(0xFFECFDF5)],
+              ),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: const Color(0xFFF59E0B), width: 5),
+              boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 16)],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Transform.translate(
+                  offset: Offset(0, bounce),
+                  child: const Text('🎊🏆🎉🌟🎊', style: TextStyle(fontSize: 56)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'أَحْسَنْتَ يَا بَطَلُ! أَنْهَيْتَ جَمِيعَ المَرَاحِلِ الخَمْسِ!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: accent),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: const Color(0xFFF59E0B), width: 3),
+                  ),
+                  child: Text(
+                    'مَجْمُوعُ نِقَاطِكَ: $_score نُقْطَةً  •  مُكَافَأَةُ الفَوْزِ: +50 ⭐',
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF10B981),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _round = 0;
+                          _score = 0;
+                          _isVictory = false;
+                          _isPopping = false;
+                          _activeItemIndex = null;
+                        });
+                      },
+                      icon: const Icon(Icons.replay_rounded, size: 24),
+                      label: const Text('الْعَبْ مَرَّةً أُخْرَى 🔄', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 18),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                      ),
+                      onPressed: widget.onExit,
+                      icon: const Icon(Icons.videogame_asset_rounded, size: 24),
+                      label: const Text('اخْتِيَارُ لُعْبَةٍ أُخْرَى 🎮', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildGameHeader(String prompt, Color accent, int totalRounds) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(248),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent, width: 3.5),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: accent,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              'المَرْحَلَةُ ${_round + 1} / $totalRounds',
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              prompt,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 19.5, fontWeight: FontWeight.bold, color: accent),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEF3C7),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF59E0B), width: 2),
+            ),
+            child: Text(
+              '🏅 $_score',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF92400E)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFishingStage() {
+    final ArcadeRoundData data = _fishingRounds[_round];
+    final List<ArcadeChoiceItem> fishList = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFF0284C7), _fishingRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFBAE6FD), Color(0xFF0284C7), Color(0xFF0369A1)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  final double hookDrop = _isPopping ? math.sin(_actionCtrl.value * math.pi) * 110 : 0.0;
+                  return Stack(
+                    children: [
+                      Positioned(
+                        top: 8,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Column(
+                            children: [
+                              const Text('🚤', style: TextStyle(fontSize: 38)),
+                              Container(width: 3, height: 18 + hookDrop, color: Colors.white),
+                              const Text('🪝', style: TextStyle(fontSize: 24)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 44),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: List.generate(fishList.length, (int i) {
+                              final double swimX = math.sin((t * math.pi * 2) + i * 1.4) * 14;
+                              final double swimY = math.cos((t * math.pi * 2) + i) * 18;
+                              final bool isHit = _isPopping && _activeItemIndex == i;
+                              final bool isWrong = _isWrongShake && _activeItemIndex == i;
+                              final double wrongX = isWrong ? math.sin(t * math.pi * 24) * 10 : 0;
+                              final ArcadeChoiceItem fish = fishList[i];
+
+                              return Transform.translate(
+                                offset: Offset(swimX + wrongX, isHit ? -hookDrop * 0.6 : swimY),
+                                child: GestureDetector(
+                                  onTap: () => _handleChoice(i, fish.word, data.target, _fishingRounds.length),
+                                  child: AnimatedScale(
+                                    scale: isHit ? 1.25 : 1.0,
+                                    duration: const Duration(milliseconds: 220),
+                                    child: Container(
+                                      width: 136,
+                                      height: 128,
+                                      decoration: BoxDecoration(
+                                        color: isHit ? const Color(0xFFFEF08A) : Colors.white.withAlpha(240),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: fish.color, width: 4),
+                                        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(isHit ? '💦✨' : fish.emoji, style: const TextStyle(fontSize: 38)),
+                                          Text(
+                                            fish.word,
+                                            style: const TextStyle(
+                                              fontSize: 19,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF0F172A),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBalloonStage() {
+    final ArcadeRoundData data = _balloonRounds[_round];
+    final List<ArcadeChoiceItem> balloons = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFFEC4899), _balloonRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF7DD3FC), Color(0xFFFDF2F8)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFFEC4899), width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(balloons.length, (int i) {
+                      final double floatY = math.sin((t * math.pi * 2) + i * 1.5) * 24;
+                      final bool isPopped = _isPopping && _activeItemIndex == i;
+                      final bool isWrong = _isWrongShake && _activeItemIndex == i;
+                      final double wrongX = isWrong ? math.sin(t * math.pi * 24) * 10 : 0;
+                      final ArcadeChoiceItem b = balloons[i];
+
+                      if (isPopped) {
+                        return Transform.scale(
+                          scale: 1.0 + (_actionCtrl.value * 0.6),
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('💥🎊✨', style: TextStyle(fontSize: 52)),
+                              Text('بُوم!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFFEC4899))),
+                            ],
+                          ),
+                        );
+                      }
+
+                      return Transform.translate(
+                        offset: Offset(wrongX, floatY),
+                        child: GestureDetector(
+                          onTap: () => _handleChoice(i, b.word, data.target, _balloonRounds.length),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 132,
+                                height: 148,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: b.color,
+                                  borderRadius: BorderRadius.circular(74),
+                                  border: Border.all(color: Colors.white, width: 4),
+                                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(b.emoji, style: const TextStyle(fontSize: 34)),
+                                    Text(
+                                      b.word,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(width: 3, height: 28, color: b.color),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAirplaneStage() {
+    final ArcadeRoundData data = _airplaneRounds[_round];
+    final List<ArcadeChoiceItem> clouds = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFF0EA5E9), _airplaneRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0284C7), Color(0xFFBAE6FD)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  final double flyUp = _isPopping ? (_actionCtrl.value * 95) : (math.sin(t * math.pi * 2) * 8);
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: List.generate(clouds.length, (int i) {
+                          final double drift = math.sin((t * math.pi * 2) + i) * 12;
+                          final bool isHit = _isPopping && _activeItemIndex == i;
+                          final ArcadeChoiceItem cloud = clouds[i];
+                          return Transform.translate(
+                            offset: Offset(drift, 0),
+                            child: GestureDetector(
+                              onTap: () => _handleChoice(i, cloud.word, data.target, _airplaneRounds.length),
+                              child: AnimatedScale(
+                                scale: isHit ? 1.22 : 1.0,
+                                duration: const Duration(milliseconds: 220),
+                                child: Container(
+                                  width: 136,
+                                  height: 115,
+                                  decoration: BoxDecoration(
+                                    color: isHit ? const Color(0xFFFEF08A) : Colors.white,
+                                    borderRadius: BorderRadius.circular(38),
+                                    border: Border.all(color: const Color(0xFF0284C7), width: 3.5),
+                                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(isHit ? '🌟✨' : cloud.emoji, style: const TextStyle(fontSize: 34)),
+                                      Text(
+                                        cloud.word,
+                                        style: const TextStyle(
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF0284C7),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      Transform.translate(
+                        offset: Offset(0, -flyUp),
+                        child: Text(_isPopping ? '✈️💨🌟' : '✈️💨', style: const TextStyle(fontSize: 48)),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRocketStage() {
+    final ArcadeRoundData data = _rocketRounds[_round];
+    final List<ArcadeChoiceItem> planets = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFF7C3AED), _rocketRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0F172A), Color(0xFF312E81)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFFA78BFA), width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  final double launchY = _isPopping ? (_actionCtrl.value * 130) : (math.sin(t * math.pi * 4) * 5);
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: List.generate(planets.length, (int i) {
+                          final double orbitY = math.cos((t * math.pi * 2) + i) * 10;
+                          final bool isHit = _isPopping && _activeItemIndex == i;
+                          final ArcadeChoiceItem p = planets[i];
+                          return Transform.translate(
+                            offset: Offset(0, orbitY),
+                            child: GestureDetector(
+                              onTap: () => _handleChoice(i, p.word, data.target, _rocketRounds.length),
+                              child: AnimatedScale(
+                                scale: isHit ? 1.25 : 1.0,
+                                duration: const Duration(milliseconds: 220),
+                                child: Container(
+                                  width: 136,
+                                  height: 136,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: isHit ? p.color.withAlpha(150) : p.color.withAlpha(65),
+                                    border: Border.all(color: p.color, width: 4),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(isHit ? '🌟💫' : p.emoji, style: const TextStyle(fontSize: 40)),
+                                      Text(
+                                        p.word,
+                                        style: const TextStyle(
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      Transform.translate(
+                        offset: Offset(0, -launchY),
+                        child: Text(_isPopping ? '🚀🔥💫' : '🚀✨', style: const TextStyle(fontSize: 48)),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBasketStage() {
+    final ArcadeRoundData data = _basketRounds[_round];
+    final List<ArcadeChoiceItem> fruits = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFF16A34A), _basketRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFDCFCE7), Color(0xFF86EFAC)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFF16A34A), width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: List.generate(fruits.length, (int i) {
+                            final double fallCycle = ((t * 1.5) + (i * 0.25)) % 1.0;
+                            final double fallY = -45.0 + (fallCycle * 95.0);
+                            final bool isCaught = _isPopping && _activeItemIndex == i;
+                            final ArcadeChoiceItem f = fruits[i];
+
+                            return Transform.translate(
+                              offset: Offset(0, isCaught ? 55.0 : fallY),
+                              child: GestureDetector(
+                                onTap: () => _handleChoice(i, f.word, data.target, _basketRounds.length),
+                                child: AnimatedScale(
+                                  scale: isCaught ? 1.25 : 1.0,
+                                  duration: const Duration(milliseconds: 200),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: isCaught ? const Color(0xFFFEF08A) : Colors.white,
+                                      borderRadius: BorderRadius.circular(24),
+                                      border: Border.all(color: const Color(0xFF16A34A), width: 3.5),
+                                      boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(isCaught ? '✨🎉' : f.emoji, style: const TextStyle(fontSize: 38)),
+                                        Text(
+                                          f.word,
+                                          style: const TextStyle(
+                                            fontSize: 18.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text('🧺🍎🍌🍓', style: TextStyle(fontSize: 42)),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFrogStage() {
+    final ArcadeRoundData data = _frogRounds[_round];
+    final List<ArcadeChoiceItem> pads = data.items;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      child: Column(
+        children: [
+          _buildGameHeader(data.prompt, const Color(0xFF0D9488), _frogRounds.length),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF99F6E4), Color(0xFF0284C7)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_loopCtrl, _actionCtrl]),
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  final double jumpArc = _isPopping ? math.sin(_actionCtrl.value * math.pi) * 95 : 0.0;
+                  final double jumpForward = _isPopping ? (_actionCtrl.value * 95) : 0.0;
+                  return Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: List.generate(pads.length, (int i) {
+                          final double rippleX = math.sin((t * math.pi * 2) + i * 1.2) * 14;
+                          final bool isLanded = _isPopping && _activeItemIndex == i;
+                          final ArcadeChoiceItem pad = pads[i];
+                          return Transform.translate(
+                            offset: Offset(rippleX, 0),
+                            child: GestureDetector(
+                              onTap: () => _handleChoice(i, pad.word, data.target, _frogRounds.length),
+                              child: AnimatedScale(
+                                scale: isLanded ? 1.2 : 1.0,
+                                duration: const Duration(milliseconds: 220),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                                  decoration: BoxDecoration(
+                                    color: isLanded ? const Color(0xFFFACC15) : const Color(0xFF22C55E),
+                                    borderRadius: BorderRadius.circular(42),
+                                    border: Border.all(color: Colors.white, width: 4),
+                                    boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(isLanded ? '🐸💦' : '🪷 ${pad.emoji}', style: const TextStyle(fontSize: 30)),
+                                      Text(
+                                        pad.word,
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      Transform.translate(
+                        offset: Offset(0, -jumpForward - jumpArc * 0.4),
+                        child: Text(_isPopping ? '🐸⤴️💦' : '🐸💦', style: const TextStyle(fontSize: 48)),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}      
   Widget build(BuildContext context) {
     switch (widget.gameIndex) {
       case 0:
@@ -4318,19 +5261,7 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
                             ),
                           ),
                         ),
-                      );
-                    }),
-                  ),
-                  const Text('🐸💦', style: TextStyle(fontSize: 48)),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+                        
 
 class _AnimatedForestLandscapePainter extends CustomPainter {
   final double progress;
