@@ -142,22 +142,6 @@ class GameCategory {
   });
 }
 
-class ArcadeGameInfo {
-  final String title;
-  final String subtitle;
-  final String emoji;
-  final String imagePath;
-  final Color color;
-
-  const ArcadeGameInfo({
-    required this.title,
-    required this.subtitle,
-    required this.emoji,
-    required this.imagePath,
-    required this.color,
-  });
-}
-
 class VideoEpisodeItem {
   final String title;
   final String videoId;
@@ -165,6 +149,20 @@ class VideoEpisodeItem {
   const VideoEpisodeItem({
     required this.title,
     required this.videoId,
+  });
+}
+
+class ArcadeGameInfo {
+  final String title;
+  final String subtitle;
+  final String emoji;
+  final Color color;
+
+  const ArcadeGameInfo({
+    required this.title,
+    required this.subtitle,
+    required this.emoji,
+    required this.color,
   });
 }
 
@@ -212,7 +210,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
   bool _currentQuestionScored = false;
   bool _isGameCompleted = false;
 
-  int _selectedArcadeGameIndex = -1;
+  int _selectedArcadeIndex = -1;
 
   int _selectedTafsirIndex = 0;
   int _selectedRecitationIndex = 0;
@@ -226,76 +224,42 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
   bool _owlBounce = false;
   double _storyFontSize = 19.5;
 
-  final List<ArcadeGameInfo> _arcadeGames = const [
+  final List<ArcadeGameInfo> _arcadeGamesList = const [
     ArcadeGameInfo(
-      title: 'طَائِرَةُ السَّحَابِ',
-      subtitle: 'اِجْمَعِ الحُرُوفَ فِي السَّمَاءِ',
-      emoji: '✈️',
-      imagePath: 'assets/images/card_stories.png',
+      title: 'صَيْدُ الأَسْمَاكِ',
+      subtitle: 'اصْطَدِ السَّمَكَةَ الصَّحِيحَةَ',
+      emoji: '🎣',
       color: Color(0xFF0284C7),
     ),
     ArcadeGameInfo(
-      title: 'إِطْعَامُ الحَيَوَانَاتِ',
-      subtitle: 'أَطْعِمِ الحَيَوَانَ الجَائِعَ',
-      emoji: '🦁',
-      imagePath: 'assets/images/owl_mascot.png',
-      color: Color(0xFFEA580C),
-    ),
-    ArcadeGameInfo(
-      title: 'صَيْدُ البَالُونَاتِ',
+      title: 'فَرْقَعَةُ البَالُونَاتِ',
       subtitle: 'فَرْقِعِ البَالُونَ الصَّحِيحَ',
       emoji: '🎈',
-      imagePath: 'assets/images/card_songs.png',
       color: Color(0xFFEC4899),
     ),
     ArcadeGameInfo(
-      title: 'صَيَّادُ الأَسْمَاكِ',
-      subtitle: 'اِصْطَدِ السَّمَكَةَ المَطْلُوبَةَ',
-      emoji: '🐠',
-      imagePath: 'assets/images/card_stories.png',
-      color: Color(0xFF06B6D4),
-    ),
-    ArcadeGameInfo(
-      title: 'قِطَارُ الحُرُوفِ',
-      subtitle: 'أَكْمِلْ عَرَبَةَ القِطَارِ',
-      emoji: '🚂',
-      imagePath: 'assets/images/card_songs.png',
-      color: Color(0xFF8B5CF6),
+      title: 'طَائِرَةُ الحُرُوفِ',
+      subtitle: 'حَلِّقْ نَحْوَ الحَرْفِ الصَّحِيحِ',
+      emoji: '✈️',
+      color: Color(0xFF0EA5E9),
     ),
     ArcadeGameInfo(
       title: 'صَارُوخُ الفَضَاءِ',
-      subtitle: 'اِنْطَلِقْ نَحْوَ الكَوَاكِبِ',
+      subtitle: 'انْطَلِقْ إِلَى الكَوْكَبِ الصَّحِيحِ',
       emoji: '🚀',
-      imagePath: 'assets/images/owl_mascot.png',
-      color: Color(0xFF2563EB),
-    ),
-    ArcadeGameInfo(
-      title: 'ذَاكِرَةُ الحَيَوَانَاتِ',
-      subtitle: 'طَابِقِ الحَيَوَانَ وَاسْمَهُ',
-      emoji: '🃏',
-      imagePath: 'assets/images/card_stories.png',
-      color: Color(0xFF059669),
-    ),
-    ArcadeGameInfo(
-      title: 'سِبَاقُ الأَرْنَبِ',
-      subtitle: 'سَابِقْ إِلَى خَطِّ النِّهَايَةِ',
-      emoji: '🏎️',
-      imagePath: 'assets/images/card_songs.png',
-      color: Color(0xFFD97706),
+      color: Color(0xFF7C3AED),
     ),
     ArcadeGameInfo(
       title: 'سَلَّةُ الفَوَاكِهِ',
-      subtitle: 'اِلْتَقِطِ الثِّمَارَ اللَّذِيذَةَ',
-      emoji: '🍎',
-      imagePath: 'assets/images/owl_mascot.png',
-      color: Color(0xFF10B981),
+      subtitle: 'الْتَقِطِ التُّفَّاحَةَ الصَّحِيحَةَ',
+      emoji: '🧺',
+      color: Color(0xFF16A34A),
     ),
     ArcadeGameInfo(
-      title: 'تَرْتِيبُ الجُمَلِ',
-      subtitle: 'رَتِّبِ الكَلِمَاتِ المَبْعَثَرَةَ',
-      emoji: '🧩',
-      imagePath: 'assets/images/card_stories.png',
-      color: Color(0xFFF59E0B),
+      title: 'قَفْزَةُ الضِّفْدَعِ',
+      subtitle: 'اعْبُرِ النَّهْرَ بِذَكَاءٍ',
+      emoji: '🐸',
+      color: Color(0xFF0D9488),
     ),
   ];
 
@@ -1485,7 +1449,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+- { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
     html, body { width: 100%; height: 100%; background: #000000; overflow: hidden; }
     #player { position: fixed; inset: 0; width: 100%; height: 100%; background: #000000; }
     #topShield { position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 9998; background: transparent; }
@@ -1888,6 +1852,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
       if (mounted) {
         setState(() {
           _isPlaying = false;
+          _owlBubble = '⚠️ تعذر تشغيل الصوت (audio/$fileName)';
         });
       }
     }
@@ -1896,23 +1861,12 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     });
   }
 
-  void _onArcadeGameEvent(String message, {int bonusStars = 0, String? soundFile}) {
-    if (soundFile != null) {
-      _playAudioTrack(soundFile, message, bonusStars: bonusStars);
-    } else {
-      setState(() {
-        _owlBubble = message;
-        _stars += bonusStars;
-      });
-    }
-  }
-
   bool get _canGoBackOneStep {
     if (_screenIndex == 1 && _selectedSongIndex != -1) return true;
     if (_screenIndex == 2 && _selectedBookIndex != -1) return true;
     if (_screenIndex == 3 && _selectedGameIndex != -1) return true;
-    if (_screenIndex == 6 && _selectedArcadeGameIndex != -1) return true;
     if ((_screenIndex == 4 || _screenIndex == 5) && _isVideoExpanded) return true;
+    if (_screenIndex == 6 && _selectedArcadeIndex != -1) return true;
     return false;
   }
 
@@ -1939,12 +1893,12 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
         _gameCorrectCount = 0;
         _currentQuestionScored = false;
         _isGameCompleted = false;
-        _owlBubble = 'اخْتَرْ تَحَدِّياً مِنَ التَّحَدِّيَاتِ العَشَرَةِ!';
-      } else if (_screenIndex == 6 && _selectedArcadeGameIndex != -1) {
-        _selectedArcadeGameIndex = -1;
-        _owlBubble = 'اخْتَرْ لُعْبَةً مَرِحَةً مِنَ الأَلْعَابِ العَشَرَةِ!';
+        _owlBubble = 'اخْتَرْ لُعْبَةً مِنَ الأَلْعَابِ العَشَرَةِ!';
       } else if ((_screenIndex == 4 || _screenIndex == 5) && _isVideoExpanded) {
         _isVideoExpanded = false;
+      } else if (_screenIndex == 6 && _selectedArcadeIndex != -1) {
+        _selectedArcadeIndex = -1;
+        _owlBubble = 'اخْتَرْ لُعْبَةً حَرَكِيَّةً مِنَ الأَلْعَابِ السِّتَّةِ المُمْتِعَةِ!';
       }
     });
   }
@@ -2034,10 +1988,10 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                     _isStoryQuizMode = false;
                     _storyQuizSelectedOption = null;
                     _selectedGameIndex = -1;
-                    _selectedArcadeGameIndex = -1;
                     _currentGameQuestionIndex = 0;
                     _selectedGameOptionIndex = null;
                     _isGameCompleted = false;
+                    _selectedArcadeIndex = -1;
                     _screenIndex = 0;
                     _owlBubble = 'أَهْلاً بِكَ فِي عَالَمِ فَصِيحٍ! اخْتَرْ أَيَّ أَيْقُونَةٍ دَائِرِيَّةٍ!';
                   });
@@ -2066,6 +2020,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                     setState(() {
                       _isPlaying = false;
                       _hasActiveVideo = false;
+                      _selectedArcadeIndex = -1;
                       _screenIndex = 0;
                     });
                   }
@@ -2125,22 +2080,6 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     if (_screenIndex == 1) return _selectedSongIndex == -1 ? _buildSongsCircleHub() : _buildSingleSongPlayer(_songs[_selectedSongIndex]);
     if (_screenIndex == 2) return _selectedBookIndex == -1 ? _buildBooksCircleHub() : _buildInteractiveFlipBookViewer(_books[_selectedBookIndex]);
     if (_screenIndex == 3) return _selectedGameIndex == -1 ? _buildGamesCircleHub() : _buildSingleGameStage(_games[_selectedGameIndex]);
-    if (_screenIndex == 6) {
-      return _selectedArcadeGameIndex == -1
-          ? _buildArcadeGamesHub()
-          : _ArcadeGameStage(
-              key: ValueKey<int>(_selectedArcadeGameIndex),
-              gameIndex: _selectedArcadeGameIndex,
-              gameInfo: _arcadeGames[_selectedArcadeGameIndex],
-              onReward: _onArcadeGameEvent,
-              onBackToHub: () {
-                setState(() {
-                  _selectedArcadeGameIndex = -1;
-                  _owlBubble = 'اخْتَرْ لُعْبَةً مَرِحَةً مِنَ الأَلْعَابِ العَشَرَةِ!';
-                });
-              },
-            );
-    }
     if (_screenIndex == 4) {
       return _buildLockedVideoWithLeftPlaylistStage(
         isTafsir: true,
@@ -2173,7 +2112,93 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
         },
       );
     }
+    if (_screenIndex == 6) {
+      if (_selectedArcadeIndex == -1) {
+        return _buildArcadeGamesHub();
+      }
+      return _ArcadeGameStage(
+        gameIndex: _selectedArcadeIndex,
+        onReward: (String msg, int pts, {String soundFile = 'bravo.mp3'}) {
+          _playAudioTrack(soundFile, msg, bonusStars: pts);
+        },
+      );
+    }
     return _buildMainLobby();
+  }
+
+  Widget _buildArcadeGamesHub() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+      child: Center(
+        child: GridView.builder(
+          shrinkWrap: true,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 18,
+            childAspectRatio: 1.55,
+          ),
+          itemCount: _arcadeGamesList.length,
+          itemBuilder: (BuildContext context, int idx) {
+            final ArcadeGameInfo game = _arcadeGamesList[idx];
+            return Material(
+              color: Colors.white.withAlpha(246),
+              borderRadius: BorderRadius.circular(26),
+              elevation: 6,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(26),
+                onTap: () {
+                  setState(() {
+                    _selectedArcadeIndex = idx;
+                    _owlBubble = '🎮 هَيَّا نَلْعَبُ: ${game.title}!';
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: game.color, width: 4),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: game.color.withAlpha(30),
+                        ),
+                        child: Text(game.emoji, style: const TextStyle(fontSize: 38)),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        game.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: game.color,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        game.subtitle,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _buildLockedVideoWithLeftPlaylistStage({
@@ -2476,26 +2501,6 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _buildCircularIconPortal(
-              circleSize: 122,
-              label: '🎮 الأَلْعَابُ المَرِحَةُ',
-              subLabel: '١٠ أَلْعَابٍ تَفَاعُلِيَّةٍ ✈️🦁',
-              imagePath: 'assets/images/owl_mascot.png',
-              ringColor: const Color(0xFFEA580C),
-              badgeBg: const Color(0xFFFFF7ED),
-              onTap: () async {
-                await _player.stop();
-                await _stopNatureAmbience();
-                setState(() {
-                  _isPlaying = false;
-                  _screenIndex = 6;
-                  _selectedArcadeGameIndex = -1;
-                  _owlBubble = '🎮 مَرْحَباً بِكَ فِي مَدِينَةِ الأَلْعَابِ! اخْتَرْ لُعْبَةً مِنَ العَشَرَةِ!';
-                });
-              },
-            ),
-            const SizedBox(width: 12),
-            _buildCircularIconPortal(
-              circleSize: 122,
               label: '🎵 الأَنَاشِيدُ',
               subLabel: 'Arabic Chants',
               imagePath: 'assets/images/card_songs.png',
@@ -2512,11 +2517,10 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                 });
               },
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             _buildCircularIconPortal(
-              circleSize: 122,
               label: '📖 القِصَصُ المَقْرُوءَةُ',
-              subLabel: '5 Books + Quizzes',
+              subLabel: '6 Books + Quizzes',
               imagePath: 'assets/images/card_stories.png',
               ringColor: const Color(0xFF8B5CF6),
               badgeBg: const Color(0xFFF5F3FF),
@@ -2529,14 +2533,13 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                   _selectedBookIndex = -1;
                   _isStoryQuizMode = false;
                   _storyQuizSelectedOption = null;
-                  _owlBubble = '📖 اخْتَرْ قِصَّةً مِنَ المَكْتَبَةِ لِتَقْرَأَهَا وَتُجِيبَ عَنْ سُؤَالِهَا!';
+                  _owlBubble = '📖 اخْتَرْ قِصَّةً مِنَ الكُتُبِ السِّتَّةِ لِتَقْرَأَهَا وَتُجِيبَ عَنْ سُؤَالِهَا!';
                 });
               },
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             _buildCircularIconPortal(
-              circleSize: 122,
-              label: '🧠 التَّحَدِّيَاتُ',
+              label: '❓ الأَسْئِلَةُ',
               subLabel: '10 Quizzes • 100 Qs',
               imagePath: 'assets/images/owl_mascot.png',
               ringColor: const Color(0xFFF59E0B),
@@ -2551,13 +2554,30 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                   _currentGameQuestionIndex = 0;
                   _selectedGameOptionIndex = null;
                   _isGameCompleted = false;
-                  _owlBubble = '👏 اخْتَرْ تَحَدِّياً مِنَ التَّحَدِّيَاتِ العَشَرَةِ المُمْتِعَةِ!';
+                  _owlBubble = '👏 اخْتَرْ تَحَدِّياً مِنَ الأَسْئِلَةِ العَشَرَةِ المُمْتِعَةِ!';
                 });
               },
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             _buildCircularIconPortal(
-              circleSize: 122,
+              label: '🎮 أَلْعَابٌ حَرَكِيَّةٌ',
+              subLabel: '6 Interactive Games',
+              imagePath: 'assets/images/card_songs.png',
+              ringColor: const Color(0xFF10B981),
+              badgeBg: const Color(0xFFECFDF5),
+              onTap: () async {
+                await _player.stop();
+                await _stopNatureAmbience();
+                setState(() {
+                  _isPlaying = false;
+                  _screenIndex = 6;
+                  _selectedArcadeIndex = -1;
+                  _owlBubble = '🎮 اخْتَرْ لُعْبَةً حَرَكِيَّةً مِنَ الأَلْعَابِ السِّتَّةِ المُمْتِعَةِ!';
+                });
+              },
+            ),
+            const SizedBox(width: 14),
+            _buildCircularIconPortal(
               label: '🕌 تَفْسِيرُ القُرْآنِ',
               subLabel: 'Tafsir Playlist',
               imagePath: 'assets/images/card_stories.png',
@@ -2565,9 +2585,8 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
               badgeBg: const Color(0xFFECFDF5),
               onTap: () => _openPlaylistSection(isTafsir: true),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             _buildCircularIconPortal(
-              circleSize: 122,
               label: '🎧 تِلَاوَةُ القُرْآنِ',
               subLabel: 'Quran Recitation',
               imagePath: 'assets/images/card_songs.png',
@@ -2581,43 +2600,6 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     );
   }
 
-  Widget _buildArcadeGamesHub() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-      child: Center(
-        child: GridView.builder(
-          shrinkWrap: true,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 5,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.05,
-          ),
-          itemCount: _arcadeGames.length,
-          itemBuilder: (BuildContext context, int i) {
-            final ArcadeGameInfo g = _arcadeGames[i];
-            return Center(
-              child: _buildCircularIconPortal(
-                circleSize: 100,
-                label: '${g.emoji} ${g.title}',
-                subLabel: g.subtitle,
-                imagePath: g.imagePath,
-                ringColor: g.color,
-                badgeBg: Colors.white,
-                onTap: () {
-                  setState(() {
-                    _selectedArcadeGameIndex = i;
-                    _owlBubble = '${g.emoji} تَلْعَبُ الآنَ: ${g.title} — ${g.subtitle}!';
-                  });
-                },
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
   Widget _buildCircularIconPortal({
     required String label,
     required String subLabel,
@@ -2625,7 +2607,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     required Color ringColor,
     required Color badgeBg,
     required VoidCallback onTap,
-    double circleSize = 132,
+    double circleSize = 122,
   }) {
     return GestureDetector(
       onTap: onTap,
@@ -2659,13 +2641,13 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: circleSize < 115 ? 13.5 : 15.5, fontWeight: FontWeight.bold, color: ringColor),
+                  style: TextStyle(fontSize: circleSize < 115 ? 14 : 15.5, fontWeight: FontWeight.bold, color: ringColor),
                 ),
                 Text(
                   subLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
                 ),
               ],
             ),
@@ -3095,7 +3077,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                                           _isStoryQuizMode = false;
                                           _storyQuizSelectedOption = null;
                                           _selectedBookIndex = -1;
-                                          _owlBubble = 'اخْتَرْ قِصَّةً أُخْرَى مِنَ المَكْتَبَةِ!';
+                                          _owlBubble = 'اخْتَرْ قِصَّةً أُخْرَى مِنَ المَكْتَبَةِ السِّتَّةِ!';
                                         });
                                       },
                                       icon: const Icon(Icons.library_books_rounded, size: 22),
@@ -3351,7 +3333,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
               const Text('🏆🎉🌟', style: TextStyle(fontSize: 62)),
               const SizedBox(height: 10),
               Text(
-                'أَحْسَنْتَ يَا بَطَلُ! أَكْمَلْتَ تَحَدِّي: ${game.categoryTitle}',
+                'أَحْسَنْتَ يَا بَطَلُ! أَكْمَلْتَ لُعْبَةَ: ${game.categoryTitle}',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: game.color),
               ),
@@ -3389,7 +3371,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                       });
                     },
                     icon: const Icon(Icons.refresh_rounded, size: 24),
-                    label: const Text('إِعَادَةُ التَّحَدِّي 🔄', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    label: const Text('إِعَادَةُ اللُّعْبَةِ 🔄', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(width: 16),
                   FilledButton.icon(
@@ -3404,11 +3386,11 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                         _currentGameQuestionIndex = 0;
                         _selectedGameOptionIndex = null;
                         _isGameCompleted = false;
-                        _owlBubble = 'اخْتَرْ تَحَدِّياً أُخْرَى مِنَ التَّحَدِّيَاتِ العَشَرَةِ!';
+                        _owlBubble = 'اخْتَرْ لُعْبَةً أُخْرَى مِنَ الأَلْعَابِ العَشَرَةِ!';
                       });
                     },
                     icon: const Icon(Icons.grid_view_rounded, size: 24),
-                    label: const Text('اخْتِيَارُ تَحَدٍّ آخَرَ 🧠', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    label: const Text('اخْتِيَارُ لُعْبَةٍ أُخْرَى 🎮', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -3621,16 +3603,11 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
 
 class _ArcadeGameStage extends StatefulWidget {
   final int gameIndex;
-  final ArcadeGameInfo gameInfo;
-  final void Function(String message, {int bonusStars, String? soundFile}) onReward;
-  final VoidCallback onBackToHub;
+  final void Function(String msg, int pts, {String soundFile}) onReward;
 
   const _ArcadeGameStage({
-    super.key,
     required this.gameIndex,
-    required this.gameInfo,
     required this.onReward,
-    required this.onBackToHub,
   });
 
   @override
@@ -3641,312 +3618,182 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _loopCtrl;
   int _round = 0;
-  int _score = 0;
-  bool _completed = false;
 
-  // Game 0: Airplane
-  int _planeLane = 1; // 0 top, 1 mid, 2 bottom
-  double _cloudX = 1.0;
-  int _airplaneTargetIdx = 0;
-  final List> _airplaneRounds = const [
-    {'target': 'حَرْفُ الأَلِفِ ( أ )', 'lanes': ['ب', 'أ', '⛈️'], 'correct': 1},
-    {'target': 'كَلِمَةُ: قَمَرٌ 🌙', 'lanes': ['قَمَرٌ', '⛈️', 'نَارٌ'], 'correct': 0},
-    {'target': 'حَرْفُ الضَّادِ ( ض )', 'lanes': ['ص', '⛈️', 'ض'], 'correct': 2},
-    {'target': 'كَلِمَةُ: شَمْسٌ ☀️', 'lanes': ['لَيْلٌ', 'شَمْسٌ', '⛈️'], 'correct': 1},
-    {'target': 'حَرْفُ العَيْنِ ( ع )', 'lanes': ['ع', 'غ', '⛈️'], 'correct': 0},
-  ];
-
-  // Game 1: Feed Animals
-  final List> _animalRounds = const [
-    {'animal': '🐰', 'name': 'الأَرْنَبُ السَّرِيعُ', 'food': '🥕', 'foodName': 'الجَزَرُ'},
-    {'animal': '🐒', 'name': 'القِرْدُ المَرِحُ', 'food': '🍌', 'foodName': 'المَوْزُ'},
-    {'animal': '🐱', 'name': 'القِطُّ الصَّغِيرُ', 'food': '🐟', 'foodName': 'السَّمَكُ'},
-    {'animal': '🐻', 'name': 'الدُّبُّ الكَبِيرُ', 'food': '🍯', 'foodName': 'العَسَلُ'},
-    {'animal': '🐘', 'name': 'الفِيلُ الضَّخْمُ', 'food': '🥜', 'foodName': 'الفُولُ السُّودَانِيُّ'},
-  ];
-  final List> _allFoods = const [
-    {'emoji': '🥕', 'label': 'جَزَرٌ'},
-    {'emoji': '🍌', 'label': 'مَوْزٌ'},
-    {'emoji': '🐟', 'label': 'سَمَكٌ'},
-    {'emoji': '🍯', 'label': 'عَسَلٌ'},
-    {'emoji': '🥜', 'label': 'فُولٌ'},
-  ];
-
-  // Game 2: Balloon Pop
-  final List> _balloonRounds = const [
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «أَسَدٌ 🦁»',
-      'balloons': ['نَمْلَةٌ', 'أَسَدٌ', 'عُصْفُورٌ', 'سَمَكَةٌ'],
-      'correct': 1,
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ الرَّقْمَ: «سَبْعَةٌ 7»',
-      'balloons': ['ثَلَاثَةٌ', 'خَمْسَةٌ', 'سَبْعَةٌ', 'عَشَرَةٌ'],
-      'correct': 2,
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ اللَّوْنَ: «أَخْضَرُ 🟢»',
-      'balloons': ['أَخْضَرُ', 'أَحْمَرُ', 'أَصْفَرُ', 'أَسْوَدُ'],
-      'correct': 0,
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «كِتَابٌ 📖»',
-      'balloons': ['قَلَمٌ', 'حَقِيبَةٌ', 'مِسْطَرَةٌ', 'كِتَابٌ'],
-      'correct': 3,
-    },
-    {
-      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «نَجْمَةٌ ⭐»',
-      'balloons': ['غَيْمَةٌ', 'نَجْمَةٌ', 'مَطَرٌ', 'بَحْرٌ'],
-      'correct': 1,
-    },
-  ];
-
-  // Game 3: Smart Fishing
   final List> _fishingRounds = const [
     {
-      'prompt': 'اِصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ جَمْعَ «نَجْمٌ»: ',
-      'fish': [
-        {'emoji': '🐠', 'word': 'نُجُومٌ'},
-        {'emoji': '🐡', 'word': 'قَمَرٌ'},
-        {'emoji': '🐟', 'word': 'شَمْسٌ'},
+      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «أَسَدٌ» 🦁',
+      'target': 'أَسَدٌ',
+      'items': [
+        {'word': 'أَسَدٌ', 'emoji': '🐠', 'color': Color(0xFFF59E0B)},
+        {'word': 'بَحْرٌ', 'emoji': '🐟', 'color': Color(0xFF3B82F6)},
+        {'word': 'قَمَرٌ', 'emoji': '🐡', 'color': Color(0xFFEC4899)},
+        {'word': 'شَجَرٌ', 'emoji': '🐳', 'color': Color(0xFF10B981)},
       ],
-      'correct': 0,
     },
     {
-      'prompt': 'اِصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ ضِدَّ «كَبِيرٌ»: ',
-      'fish': [
-        {'emoji': '🐟', 'word': 'طَوِيلٌ'},
-        {'emoji': '🐠', 'word': 'صَغِيرٌ'},
-        {'emoji': '🐡', 'word': 'عَرِيضٌ'},
+      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «كِتَابٌ» 📖',
+      'target': 'كِتَابٌ',
+      'items': [
+        {'word': 'قَلَمٌ', 'emoji': '🐟', 'color': Color(0xFF8B5CF6)},
+        {'word': 'كِتَابٌ', 'emoji': '🐠', 'color': Color(0xFFEF4444)},
+        {'word': 'بَيْتٌ', 'emoji': '🐡', 'color': Color(0xFF06B6D4)},
+        {'word': 'نَجْمٌ', 'emoji': '🐬', 'color': Color(0xFFF97316)},
       ],
-      'correct': 1,
     },
     {
-      'prompt': 'اِصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ كَلِمَةَ «بَحْرٌ»: ',
-      'fish': [
-        {'emoji': '🐡', 'word': 'جَبَلٌ'},
-        {'emoji': '🐟', 'word': 'صَحْرَاءُ'},
-        {'emoji': '🐠', 'word': 'بَحْرٌ'},
+      'prompt': 'اصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ: «شَمْسٌ» ☀️',
+      'target': 'شَمْسٌ',
+      'items': [
+        {'word': 'لَيْلٌ', 'emoji': '🐳', 'color': Color(0xFF6366F1)},
+        {'word': 'مَطَرٌ', 'emoji': '🐟', 'color': Color(0xFF0EA5E9)},
+        {'word': 'شَمْسٌ', 'emoji': '🐠', 'color': Color(0xFFEAB308)},
+        {'word': 'غَيْمٌ', 'emoji': '🐡', 'color': Color(0xFF14B8A6)},
       ],
-      'correct': 2,
     },
+  ];
+
+  final List> _balloonRounds = const [
     {
-      'prompt': 'اِصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ «دُلْفِينٌ 🐬»: ',
-      'fish': [
-        {'emoji': '🐬', 'word': 'دُلْفِينٌ'},
-        {'emoji': '🦀', 'word': 'سَلْطَعُونٌ'},
-        {'emoji': '🐙', 'word': 'أُخْطُبُوطٌ'},
+      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «تُفَّاحَةٌ» 🍎',
+      'target': 'تُفَّاحَةٌ',
+      'items': [
+        {'word': 'مَوْزَةٌ', 'color': Color(0xFFEAB308)},
+        {'word': 'تُفَّاحَةٌ', 'color': Color(0xFFEF4444)},
+        {'word': 'عِنَبٌ', 'color': Color(0xFF8B5CF6)},
+        {'word': 'بُرْتُقَالٌ', 'color': Color(0xFFF97316)},
       ],
-      'correct': 0,
     },
     {
-      'prompt': 'اِصْطَدِ السَّمَكَةَ الَّتِي تَحْمِلُ «مَاءٌ عَذْبٌ»: ',
-      'fish': [
-        {'emoji': '🐡', 'word': 'رَمْلٌ'},
-        {'emoji': '🐠', 'word': 'مَاءٌ عَذْبٌ'},
-        {'emoji': '🐟', 'word': 'صَخْرَةٌ'},
+      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «عُصْفُورٌ» 🐦',
+      'target': 'عُصْفُورٌ',
+      'items': [
+        {'word': 'عُصْفُورٌ', 'color': Color(0xFF06B6D4)},
+        {'word': 'أَرْنَبٌ', 'color': Color(0xFFEC4899)},
+        {'word': 'حِصَانٌ', 'color': Color(0xFF10B981)},
+        {'word': 'غَزَالٌ', 'color': Color(0xFFF59E0B)},
       ],
-      'correct': 1,
+    },
+    {
+      'prompt': 'فَرْقِعِ البَالُونَ الَّذِي يَحْمِلُ: «زَهْرَةٌ» 🌸',
+      'target': 'زَهْرَةٌ',
+      'items': [
+        {'word': 'نَهْرٌ', 'color': Color(0xFF3B82F6)},
+        {'word': 'جَبَلٌ', 'color': Color(0xFF64748B)},
+        {'word': 'زَهْرَةٌ', 'color': Color(0xFFEC4899)},
+        {'word': 'رَمْلٌ', 'color': Color(0xFFD97706)},
+      ],
     },
   ];
 
-  // Game 4: Train Sequence
-  final List> _trainRounds = const [
+  final List> _airplaneRounds = const [
     {
-      'cars': ['أ', 'ب', '؟', 'ث'],
-      'options': ['ت', 'ج', 'د'],
-      'correct': 0,
+      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ب»',
+      'target': 'ب',
+      'items': ['أ', 'ب', 'ت', 'ث'],
     },
     {
-      'cars': ['١', '٢', '٣', '؟'],
-      'options': ['٦', '٤', '٨'],
-      'correct': 1,
+      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «ج»',
+      'target': 'ج',
+      'items': ['ح', 'خ', 'ج', 'د'],
     },
     {
-      'cars': ['د', 'ذ', 'ر', '؟'],
-      'options': ['س', 'ص', 'ز'],
-      'correct': 2,
-    },
-    {
-      'cars': ['٥', '؟', '٧', '٨'],
-      'options': ['٦', '٩', '٣'],
-      'correct': 0,
-    },
-    {
-      'cars': ['السَّبْتُ', 'الأَحَدُ', '؟', 'الثُّلَاثَاءُ'],
-      'options': ['الجُمُعَةُ', 'الاثْنَيْنِ', 'الخَمِيسُ'],
-      'correct': 1,
+      'prompt': 'حَلِّقْ بِالطَّائِرَةِ نَحْوَ حَرْفِ: «س»',
+      'target': 'س',
+      'items': ['ز', 'ر', 'ش', 'س'],
     },
   ];
 
-  // Game 5: Space Rocket
-  int _rocketAltitude = 0; // 0..5
-  final List> _spaceRounds = const [
-    {'prompt': 'اخْتَرِ الكَوْكَبَ المُنِيرَ لَيْلاً:', 'stars': ['القَمَرُ 🌙', 'الشَّجَرَةُ 🌳', 'النَّهْرُ 🌊'], 'correct': 0},
-    {'prompt': 'اخْتَرْ مَصْدَرَ الضَّوْءِ وَالدِّفْءِ نَهَاراً:', 'stars': ['الغَيْمَةُ ☁️', 'الشَّمْسُ ☀️', 'الثَّلْجُ ❄️'], 'correct': 1},
-    {'prompt': 'مَا لَوْنُ الفَضَاءِ لَيْلاً؟', 'stars': ['أَخْضَرُ 🟢', 'أَصْفَرُ 🟡', 'أَسْوَدُ ⚫'], 'correct': 2},
-    {'prompt': 'مَاذَا يَلْمَعُ فِي السَّمَاءِ؟', 'stars': ['النُّجُومُ ⭐', 'الأَسْمَاكُ 🐟', 'الأَزْهَارُ 🌺'], 'correct': 0},
-    {'prompt': 'كَيْفَ نُسَافِرُ إِلَى الفَضَاءِ؟', 'stars': ['بِالدَّرَّاجَةِ 🚲', 'بِالصَّارُوخِ 🚀', 'بِالسَّفِينَةِ 🚢'], 'correct': 1},
-  ];
-
-  // Game 6: Memory Match
-  late List> _memoryCards;
-  final List<int> _flippedIndices = [];
-  final Set<int> _matchedIndices = {};
-
-  // Game 7: Rabbit vs Turtle Race
-  int _rabbitPos = 0; // 0..5
-  int _turtlePos = 0; // 0..5
-  final List> _raceQuestions = const [
-    {'q': 'مَا صَوْتُ الأَسَدِ؟', 'opts': ['زَئِيرٌ 🦁', 'مُوَاءٌ 🐱', 'طَنِينٌ 🐝'], 'ans': 0},
-    {'q': 'أَيْنَ تَعِيشُ الأَسْمَاكُ؟', 'opts': ['فِي السَّمَاءِ', 'فِي المَاءِ 🐟', 'فِي الغَابَةِ'], 'ans': 1},
-    {'q': 'مَا ضِدُّ «سَرِيعٌ»؟', 'opts': ['نَشِيطٌ', 'قَوِيٌّ', 'بَطِيءٌ 🐢'], 'ans': 2},
-    {'q': 'جَمْعُ كَلِمَةِ «كِتَابٌ»؟', 'opts': ['كُتُبٌ 📚', 'أَقْلَامٌ', 'مَدَارِسُ'], 'ans': 0},
-    {'q': 'نَقُولُ قَبْلَ الطَّعَامِ:', 'opts': ['الحَمْدُ لِلَّهِ', 'بِسْمِ اللهِ 🤲', 'مَعَ السَّلَامَةِ'], 'ans': 1},
-  ];
-
-  // Game 8: Fruit Basket Catcher
-  int _basketLane = 1; // 0 right, 1 mid, 2 left
-  double _fruitY = 0.0;
-  int _fallingLane = 0;
-  String _fallingEmoji = '🍎';
-  String _fallingName = 'تُفَّاحَةٌ';
-  bool _fallingIsTarget = true;
-  int _caughtCount = 0;
-  final List> _fruitPool = const [
-    {'emoji': '🍎', 'name': 'تُفَّاحَةٌ', 'isFruit': true},
-    {'emoji': '🍌', 'name': 'مَوْزَةٌ', 'isFruit': true},
-    {'emoji': '🍇', 'name': 'عِنَبٌ', 'isFruit': true},
-    {'emoji': '🍊', 'name': 'بُرْتُقَالَةٌ', 'isFruit': true},
-    {'emoji': '🍓', 'name': 'فَرَاوِلَةٌ', 'isFruit': true},
-    {'emoji': '🪨', 'name': 'حَجَرٌ', 'isFruit': false},
-    {'emoji': '🍂', 'name': 'وَرَقَةٌ يَابِسَةٌ', 'isFruit': false},
-  ];
-
-  // Game 9: Word / Sentence Builder
-  final List> _sentenceRounds = const [
+  final List> _rocketRounds = const [
     {
-      'hint': 'رَتِّبِ الجُمْلَةَ: حُبُّ اللُّغَةِ العَرَبِيَّةِ ❤️',
-      'target': ['أُحِبُّ', 'لُغَتِي', 'العَرَبِيَّةَ'],
-      'scrambled': ['العَرَبِيَّةَ', 'أُحِبُّ', 'لُغَتِي'],
+      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «قَمَرٌ» 🌙',
+      'target': 'قَمَرٌ',
+      'items': [
+        {'word': 'شَمْسٌ', 'emoji': '☀️', 'color': Color(0xFFF59E0B)},
+        {'word': 'قَمَرٌ', 'emoji': '🌙', 'color': Color(0xFF38BDF8)},
+        {'word': 'نَجْمٌ', 'emoji': '⭐', 'color': Color(0xFFEC4899)},
+        {'word': 'أَرْضٌ', 'emoji': '🌍', 'color': Color(0xFF10B981)},
+      ],
     },
     {
-      'hint': 'رَتِّبِ الجُمْلَةَ: القِرَاءَةُ مُفِيدَةٌ 📖',
-      'target': ['القِرَاءَةُ', 'تُنِيرُ', 'العَقْلَ'],
-      'scrambled': ['العَقْلَ', 'القِرَاءَةُ', 'تُنِيرُ'],
+      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «نَجْمٌ» ⭐',
+      'target': 'نَجْمٌ',
+      'items': [
+        {'word': 'نَجْمٌ', 'emoji': '⭐', 'color': Color(0xFFEAB308)},
+        {'word': 'سَحَابٌ', 'emoji': '☁️', 'color': Color(0xFF94A3B8)},
+        {'word': 'مَطَرٌ', 'emoji': '🌧️', 'color': Color(0xFF0284C7)},
+        {'word': 'رِيحٌ', 'emoji': '🌬️', 'color': Color(0xFF14B8A6)},
+      ],
     },
     {
-      'hint': 'رَتِّبِ الجُمْلَةَ: التَّسْمِيَةُ قَبْلَ الطَّعَامِ 🤲',
-      'target': ['بِسْمِ', 'اللهِ', 'الرَّحْمَنِ'],
-      'scrambled': ['الرَّحْمَنِ', 'بِسْمِ', 'اللهِ'],
-    },
-    {
-      'hint': 'رَتِّبِ الجُمْلَةَ: النَّظَافَةُ جَمِيلَةٌ 🌍',
-      'target': ['النَّظَافَةُ', 'مِنَ', 'الإِيمَانِ'],
-      'scrambled': ['الإِيمَانِ', 'النَّظَافَةُ', 'مِنَ'],
-    },
-    {
-      'hint': 'رَتِّبِ الجُمْلَةَ: الأَرْنَبُ الفَصِيحُ 🐰',
-      'target': ['فَصِيحٌ', 'أَرْنَبٌ', 'ذَكِيٌّ'],
-      'scrambled': ['ذَكِيٌّ', 'فَصِيحٌ', 'أَرْنَبٌ'],
+      'prompt': 'انْطَلِقْ بِالصَّارُوخِ إِلَى الكَوْكَبِ: «أَرْضٌ» 🌍',
+      'target': 'أَرْضٌ',
+      'items': [
+        {'word': 'سَمَاءٌ', 'emoji': '🌌', 'color': Color(0xFF6366F1)},
+        {'word': 'بَحْرٌ', 'emoji': '🌊', 'color': Color(0xFF0EA5E9)},
+        {'word': 'أَرْضٌ', 'emoji': '🌍', 'color': Color(0xFF22C55E)},
+        {'word': 'نُورٌ', 'emoji': '✨', 'color': Color(0xFFF97316)},
+      ],
     },
   ];
-  final List<String> _builtWords = [];
+
+  final List> _basketRounds = const [
+    {
+      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ ضِدَّ «كَبِيرٌ»: «صَغِيرٌ»',
+      'target': 'صَغِيرٌ',
+      'items': [
+        {'word': 'طَوِيلٌ', 'emoji': '🍌'},
+        {'word': 'صَغِيرٌ', 'emoji': '🍎'},
+        {'word': 'سَرِيعٌ', 'emoji': '🍊'},
+        {'word': 'قَوِيٌّ', 'emoji': '🍇'},
+      ],
+    },
+    {
+      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ جَمْعَ «قَلَمٌ»: «أَقْلَامٌ»',
+      'target': 'أَقْلَامٌ',
+      'items': [
+        {'word': 'أَقْلَامٌ', 'emoji': '🍓'},
+        {'word': 'كُتُبٌ', 'emoji': '🍐'},
+        {'word': 'أَشْجَارٌ', 'emoji': '🍑'},
+        {'word': 'بِحَارٌ', 'emoji': '🍒'},
+      ],
+    },
+    {
+      'prompt': 'الْتَقِطِ الفَاكِهَةَ الَّتِي تَحْمِلُ: «الحَمْدُ لِلَّهِ»',
+      'target': 'الحَمْدُ لِلَّهِ',
+      'items': [
+        {'word': 'مَسَاءُ الخَيْرِ', 'emoji': '🍋'},
+        {'word': 'إِلَى اللِّقَاءِ', 'emoji': '🥝'},
+        {'word': 'الحَمْدُ لِلَّهِ', 'emoji': '🍎'},
+        {'word': 'أَهْلاً بِكَ', 'emoji': '🥭'},
+      ],
+    },
+  ];
+
+  final List> _frogRounds = const [
+    {
+      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذَا وَلَدٌ»',
+      'target': 'هَذَا وَلَدٌ',
+      'items': ['هَذِهِ وَلَدٌ', 'هَذَا وَلَدٌ', 'هَؤُلَاءِ وَلَدٌ'],
+    },
+    {
+      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «هَذِهِ بِنْتٌ»',
+      'target': 'هَذِهِ بِنْتٌ',
+      'items': ['هَذِهِ بِنْتٌ', 'هَذَا بِنْتٌ', 'هَذَانِ بِنْتٌ'],
+    },
+    {
+      'prompt': 'اقْفِزْ بِالضِّفْدَعِ إِلَى الوَرَقَةِ الَّتِي تَحْمِلُ: «نَحْنُ نَقْرَأُ»',
+      'target': 'نَحْنُ نَقْرَأُ',
+      'items': ['أَنَا نَقْرَأُ', 'هُوَ نَقْرَأُ', 'نَحْنُ نَقْرَأُ'],
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
-    _initMemoryGame();
-    _spawnFruit();
     _loopCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 50),
-    )..addListener(_onTick);
-    _loopCtrl.repeat();
-  }
-
-  void _initMemoryGame() {
-    final List> pairs = [
-      {'id': 'lion', 'display': '🦁\nأَسَدٌ'},
-      {'id': 'lion', 'display': '🦁\nأَسَدٌ'},
-      {'id': 'elephant', 'display': '🐘\nفِيلٌ'},
-      {'id': 'elephant', 'display': '🐘\nفِيلٌ'},
-      {'id': 'rabbit', 'display': '🐰\nأَرْنَبٌ'},
-      {'id': 'rabbit', 'display': '🐰\nأَرْنَبٌ'},
-      {'id': 'turtle', 'display': '🐢\nسُلَحْفَاةٌ'},
-      {'id': 'turtle', 'display': '🐢\nسُلَحْفَاةٌ'},
-      {'id': 'owl', 'display': '🦉\nبُومَةٌ'},
-      {'id': 'owl', 'display': '🦉\nبُومَةٌ'},
-      {'id': 'butterfly', 'display': '🦋\nفَرَاشَةٌ'},
-      {'id': 'butterfly', 'display': '🦋\nفَرَاشَةٌ'},
-    ];
-    pairs.shuffle(math.Random());
-    _memoryCards = pairs;
-    _flippedIndices.clear();
-    _matchedIndices.clear();
-  }
-
-  void _spawnFruit() {
-    final math.Random rng = math.Random();
-    final Map<String, dynamic> item = _fruitPool[rng.nextInt(_fruitPool.length)];
-    _fallingLane = rng.nextInt(3);
-    _fallingEmoji = item['emoji'] as String;
-    _fallingName = item['name'] as String;
-    _fallingIsTarget = item['isFruit'] as bool;
-    _fruitY = 0.0;
-  }
-
-  void _onTick() {
-    if (!mounted || _completed) return;
-
-    if (widget.gameIndex == 0) {
-      setState(() {
-        _cloudX -= 0.012;
-        if (_cloudX <= 0.14 && _cloudX >= 0.05) {
-          final Map<String, dynamic> r = _airplaneRounds[_airplaneTargetIdx];
-          final int correctLane = r['correct'] as int;
-          final List<String> lanes = r['lanes'] as List<String>;
-          if (_planeLane == correctLane) {
-            _score += 1;
-            _cloudX = 1.0;
-            if (_airplaneTargetIdx + 1 >= _airplaneRounds.length) {
-              _completed = true;
-              widget.onReward('✈️🎉 بَطَلُ الطَّيَرَانِ! جَمَعْتَ كُلَّ الحُرُوفِ وَالكَلِمَاتِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-            } else {
-              _airplaneTargetIdx += 1;
-              widget.onReward('👏 أَحْسَنْتَ! الْتَقَطْتَ السَّحَابَةَ الصَّحِيحَةَ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-            }
-          } else if (lanes[_planeLane] == '⛈️') {
-            _cloudX = 1.0;
-            widget.onReward('⛈️ انْتَبِهْ مِنَ الغَيْمَةِ المُمْطِرَةِ! حَرِّكِ الطَّائِرَةَ!', soundFile: 'try_again.mp3');
-          }
-        }
-        if (_cloudX < -0.1) {
-          _cloudX = 1.0;
-        }
-      });
-    } else if (widget.gameIndex == 8) {
-      setState(() {
-        _fruitY += 0.015;
-        if (_fruitY >= 0.78 && _fruitY <= 0.92 && _fallingLane == _basketLane) {
-          if (_fallingIsTarget) {
-            _caughtCount += 1;
-            _score += 1;
-            if (_caughtCount >= 5) {
-              _completed = true;
-              widget.onReward('🍎🎉 رَائِعٌ! جَمَعْتَ ٥ فَوَاكِهَ طَازَجَةً فِي السَّلَّةِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-            } else {
-              widget.onReward('🍓 لَذِيذٌ! الْتَقَطْتَ $_fallingName ($_caughtCount / 5) +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-            }
-          } else {
-            widget.onReward('⚠️ هَذَا $_fallingName! اِلْتَقِطِ الفَوَاكِهَ فَقَطْ!', soundFile: 'try_again.mp3');
-          }
-          _spawnFruit();
-        } else if (_fruitY > 1.0) {
-          _spawnFruit();
-        }
-      });
-    }
+      duration: const Duration(seconds: 4),
+    )..repeat();
   }
 
   @override
@@ -3955,1013 +3802,493 @@ class _ArcadeGameStageState extends State<_ArcadeGameStage>
     super.dispose();
   }
 
-  void _resetGame() {
-    setState(() {
-      _round = 0;
-      _score = 0;
-      _completed = false;
-      _planeLane = 1;
-      _cloudX = 1.0;
-      _airplaneTargetIdx = 0;
-      _rocketAltitude = 0;
-      _rabbitPos = 0;
-      _turtlePos = 0;
-      _caughtCount = 0;
-      _builtWords.clear();
-      _initMemoryGame();
-      _spawnFruit();
-    });
+  void _handleChoice(String picked, String target, int totalRounds) {
+    if (picked == target) {
+      widget.onReward(
+        '🎉 أَحْسَنْتَ يَا بَطَلُ! إِجَابَةٌ صَحِيحَةٌ +15 نَجْمَةً!',
+        15,
+        soundFile: 'bravo.mp3',
+      );
+      setState(() {
+        _round = (_round + 1) % totalRounds;
+      });
+    } else {
+      widget.onReward(
+        'حَاوِلْ مَرَّةً أُخْرَى! اخْتَرِ الكَلِمَةَ المَطْلُوبَةَ فِي الأَعْلَى!',
+        0,
+        soundFile: 'try_again.mp3',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = widget.gameInfo.color;
-
-    if (_completed) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(48, 12, 48, 20),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white.withAlpha(250),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: accent, width: 5),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('${widget.gameInfo.emoji} 🏆 🎉', style: const TextStyle(fontSize: 60)),
-              const SizedBox(height: 10),
-              Text(
-                'مَبْرُوكٌ يَا بَطَلُ! فُزْتَ فِي لُعْبَةِ: ${widget.gameInfo.title}',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold, color: accent),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFF59E0B), width: 2.5),
-                ),
-                child: const Text(
-                  'حَصَلْتَ عَلَى وِسَامِ البَطَلِ +25 نَجْمَةً ⭐',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF0284C7),
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                    ),
-                    onPressed: _resetGame,
-                    icon: const Icon(Icons.refresh_rounded, size: 24),
-                    label: const Text('الْعَبْ مَرَّةً أُخْرَى 🔄', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(width: 16),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                    ),
-                    onPressed: widget.onBackToHub,
-                    icon: const Icon(Icons.grid_view_rounded, size: 24),
-                    label: const Text('اخْتِيَارُ لُعْبَةٍ أُخْرَى 🎮', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
+    switch (widget.gameIndex) {
+      case 0:
+        return _buildFishingStage();
+      case 1:
+        return _buildBalloonStage();
+      case 2:
+        return _buildAirplaneStage();
+      case 3:
+        return _buildRocketStage();
+      case 4:
+        return _buildBasketStage();
+      default:
+        return _buildFrogStage();
     }
+  }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 6, 26, 12),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white.withAlpha(248),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: accent, width: 4.5),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                  decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(18)),
-                  child: Text(
-                    '${widget.gameInfo.emoji} ${widget.gameInfo.title}',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    widget.gameInfo.subtitle,
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: accent),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFF59E0B), width: 2),
-                  ),
-                  child: Text(
-                    'النِّقَاطُ: $_score',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF92400E)),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Expanded(child: _buildSelectedMiniGame()),
-          ],
-        ),
+  Widget _buildGameHeader(String prompt, Color accent) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(245),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent, width: 3.5),
+      ),
+      child: Text(
+        prompt,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: accent),
       ),
     );
   }
 
-  Widget _buildSelectedMiniGame() {
-    switch (widget.gameIndex) {
-      case 0:
-        return _buildAirplaneGame();
-      case 1:
-        return _buildFeedAnimalsGame();
-      case 2:
-        return _buildBalloonGame();
-      case 3:
-        return _buildFishingGame();
-      case 4:
-        return _buildTrainGame();
-      case 5:
-        return _buildRocketGame();
-      case 6:
-        return _buildMemoryGame();
-      case 7:
-        return _buildRaceGame();
-      case 8:
-        return _buildFruitBasketGame();
-      case 9:
-      default:
-        return _buildSentenceBuilderGame();
-    }
+  Widget _buildFishingStage() {
+    final Map<String, dynamic> data = _fishingRounds[_round % _fishingRounds.length];
+    final List> fishList =
+        (data['items'] as List).cast>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFF0284C7)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF7DD3FC), Color(0xFF0284C7), Color(0xFF0369A1)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: _loopCtrl,
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(fishList.length, (int i) {
+                      final double dy = math.sin((t * math.pi * 2) + i) * 18;
+                      final Map<String, dynamic> fish = fishList[i];
+                      return Transform.translate(
+                        offset: Offset(0, dy),
+                        child: GestureDetector(
+                          onTap: () => _handleChoice(
+                            fish['word'] as String,
+                            target,
+                            _fishingRounds.length,
+                          ),
+                          child: Container(
+                            width: 145,
+                            height: 135,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withAlpha(235),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: fish['color'] as Color, width: 4),
+                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(fish['emoji'] as String, style: const TextStyle(fontSize: 40)),
+                                Text(
+                                  fish['word'] as String,
+                                  style: const TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  // 1. طائرة السحاب
-  Widget _buildAirplaneGame() {
-    final Map<String, dynamic> roundData = _airplaneRounds[_airplaneTargetIdx];
-    final List<String> lanes = roundData['lanes'] as List<String>;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE0F2FE),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF0284C7), width: 2),
+  Widget _buildBalloonStage() {
+    final Map<String, dynamic> data = _balloonRounds[_round % _balloonRounds.length];
+    final List> balloons =
+        (data['items'] as List).cast>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFFEC4899)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFBAE6FD), Color(0xFFFDF2F8)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFFEC4899), width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: _loopCtrl,
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(balloons.length, (int i) {
+                      final double dy = math.cos((t * math.pi * 2) + i * 1.3) * 20;
+                      final Map<String, dynamic> b = balloons[i];
+                      final Color c = b['color'] as Color;
+                      return Transform.translate(
+                        offset: Offset(0, dy),
+                        child: GestureDetector(
+                          onTap: () => _handleChoice(
+                            b['word'] as String,
+                            target,
+                            _balloonRounds.length,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 135,
+                                height: 155,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: c,
+                                  borderRadius: BorderRadius.circular(75),
+                                  border: Border.all(color: Colors.white, width: 4),
+                                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                                ),
+                                child: Text(
+                                  b['word'] as String,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              Container(width: 3, height: 32, color: c),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ),
           ),
-          child: Text(
-            '🎯 وَجِّهِ الطَّائِرَةَ لِتَلْتَقِطَ: ${roundData['target']}  (${_airplaneTargetIdx + 1}/${_airplaneRounds.length})',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0369A1)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAirplaneStage() {
+    final Map<String, dynamic> data = _airplaneRounds[_round % _airplaneRounds.length];
+    final List<String> letters = (data['items'] as List).cast<String>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFF0EA5E9)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF38BDF8), Color(0xFFE0F2FE)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: AnimatedBuilder(
+                animation: _loopCtrl,
+                builder: (BuildContext context, _) {
+                  final double t = _loopCtrl.value;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(letters.length, (int i) {
+                      final double dx = math.sin((t * math.pi * 2) + i) * 10;
+                      final String letter = letters[i];
+                      return Transform.translate(
+                        offset: Offset(dx, 0),
+                        child: GestureDetector(
+                          onTap: () => _handleChoice(
+                            letter,
+                            target,
+                            _airplaneRounds.length,
+                          ),
+                          child: Container(
+                            width: 135,
+                            height: 120,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(36),
+                              border: Border.all(color: const Color(0xFF0284C7), width: 3.5),
+                              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('☁️✈️', style: TextStyle(fontSize: 28)),
+                                Text(
+                                  letter,
+                                  style: const TextStyle(
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF0284C7),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: Row(
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRocketStage() {
+    final Map<String, dynamic> data = _rocketRounds[_round % _rocketRounds.length];
+    final List> planets =
+        (data['items'] as List).cast>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFF7C3AED)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0F172A), Color(0xFF312E81)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFFA78BFA), width: 4),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0284C7), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                    onPressed: () => setState(() => _planeLane = (_planeLane - 1).clamp(0, 2)),
-                    icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 30),
-                    label: const Text('أَعْلَى', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(planets.length, (int i) {
+                      final Map<String, dynamic> p = planets[i];
+                      final Color c = p['color'] as Color;
+                      return GestureDetector(
+                        onTap: () => _handleChoice(
+                          p['word'] as String,
+                          target,
+                          _rocketRounds.length,
+                        ),
+                        child: Container(
+                          width: 140,
+                          height: 140,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: c.withAlpha(55),
+                            border: Border.all(color: c, width: 4),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(p['emoji'] as String, style: const TextStyle(fontSize: 42)),
+                              Text(
+                                p['word'] as String,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
                   ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0284C7), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
-                    onPressed: () => setState(() => _planeLane = (_planeLane + 1).clamp(0, 2)),
-                    icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 30),
-                    label: const Text('أَسْفَلُ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ),
+                  const Text('🚀✨', style: TextStyle(fontSize: 46)),
                 ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFF38BDF8), Color(0xFFBAE6FD)],
-                    ),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFF0284C7), width: 3),
-                  ),
-                  child: Column(
-                    children: List.generate(3, (int laneIdx) {
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _planeLane = laneIdx),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              border: Border(
-                                bottom: laneIdx < 2
-                                    ? BorderSide(color: Colors.white.withAlpha(130), width: 1.5)
-                                    : BorderSide.none,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBasketStage() {
+    final Map<String, dynamic> data = _basketRounds[_round % _basketRounds.length];
+    final List> fruits =
+        (data['items'] as List).cast>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFF16A34A)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFDCFCE7), Color(0xFF86EFAC)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: const Color(0xFF16A34A), width: 4),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(fruits.length, (int i) {
+                      final Map<String, dynamic> f = fruits[i];
+                      return GestureDetector(
+                        onTap: () => _handleChoice(
+                          f['word'] as String,
+                          target,
+                          _basketRounds.length,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: const Color(0xFF16A34A), width: 3.5),
+                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                          ),
+                          child: Column(
+                            children: [
+                              Text(f['emoji'] as String, style: const TextStyle(fontSize: 42)),
+                              Text(
+                                f['word'] as String,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0F172A),
+                                ),
                               ),
-                            ),
-                            child: LayoutBuilder(
-                              builder: (BuildContext context, BoxConstraints box) {
-                                return Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    if (_planeLane == laneIdx)
-                                      Positioned(
-                                        left: 24,
-                                        child: Transform.flip(
-                                          flipX: true,
-                                          child: const Text('✈️', style: TextStyle(fontSize: 46)),
-                                        ),
-                                      ),
-                                    Positioned(
-                                      left: (_cloudX * (box.maxWidth - 100)).clamp(0.0, box.maxWidth - 90),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: lanes[laneIdx] == '⛈️' ? const Color(0xFF475569) : Colors.white,
-                                          borderRadius: BorderRadius.circular(24),
-                                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
-                                        ),
-                                        child: Text(
-                                          lanes[laneIdx] == '⛈️' ? '⛈️' : '☁️ ${lanes[laneIdx]}',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.bold,
-                                            color: lanes[laneIdx] == '⛈️' ? Colors.white : const Color(0xFF0F172A),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const Text('🧺🍎', style: TextStyle(fontSize: 46)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFrogStage() {
+    final Map<String, dynamic> data = _frogRounds[_round % _frogRounds.length];
+    final List<String> pads = (data['items'] as List).cast<String>();
+    final String target = data['target'] as String;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+      child: Column(
+        children: [
+          _buildGameHeader(data['prompt'] as String, const Color(0xFF0D9488)),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF99F6E4), Color(0xFF0D9488)],
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(pads.length, (int i) {
+                      final String padText = pads[i];
+                      return GestureDetector(
+                        onTap: () => _handleChoice(
+                          padText,
+                          target,
+                          _frogRounds.length,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF22C55E),
+                            borderRadius: BorderRadius.circular(40),
+                            border: Border.all(color: Colors.white, width: 4),
+                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8)],
+                          ),
+                          child: Text(
+                            '🪷 $padText',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
                         ),
                       );
                     }),
                   ),
-                ),
+                  const Text('🐸💦', style: TextStyle(fontSize: 48)),
+                ],
               ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 2. إطعام الحيوانات
-  Widget _buildFeedAnimalsGame() {
-    final Map<String, String> current = _animalRounds[_round];
-    return Row(
-      children: [
-        Expanded(
-          flex: 45,
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF7ED),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFEA580C), width: 3),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(current['animal']!, style: const TextStyle(fontSize: 76)),
-                const SizedBox(height: 8),
-                Text(
-                  'أَنَا ${current['name']}!\nمَاذَا آكُلُ؟ (${_round + 1}/${_animalRounds.length})',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF9A3412)),
-                ),
-              ],
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          flex: 55,
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            runAlignment: WrapAlignment.center,
-            spacing: 14,
-            runSpacing: 14,
-            children: _allFoods.map((Map<String, String> f) {
-              return SizedBox(
-                width: 135,
-                height: 92,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFEF3C7),
-                    foregroundColor: const Color(0xFF78350F),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
-                      side: const BorderSide(color: Color(0xFFF59E0B), width: 2.5),
-                    ),
-                  ),
-                  onPressed: () {
-                    if (f['emoji'] == current['food']) {
-                      setState(() => _score += 1);
-                      if (_round + 1 >= _animalRounds.length) {
-                        setState(() => _completed = true);
-                        widget.onReward('🦁🎉 أَطْعَمْتَ جَمِيعَ الحَيَوَانَاتِ بِحُبٍّ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                      } else {
-                        setState(() => _round += 1);
-                        widget.onReward('😋 لَذِيذٌ! ${current['name']} يُحِبُّ ${current['foodName']}! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                      }
-                    } else {
-                      widget.onReward('🤔 هَذَا ${f['label']}! جَرِّبْ طَعَاماً آخَرَ لِـ ${current['name']}!', soundFile: 'try_again.mp3');
-                    }
-                  },
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(f['emoji']!, style: const TextStyle(fontSize: 34)),
-                      Text(f['label']!, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 3. صيد البالونات
-  Widget _buildBalloonGame() {
-    final Map<String, dynamic> data = _balloonRounds[_round];
-    final List<String> balloons = data['balloons'] as List<String>;
-    final List<Color> colors = [
-      const Color(0xFFEC4899),
-      const Color(0xFF0284C7),
-      const Color(0xFF10B981),
-      const Color(0xFFF59E0B),
-    ];
-
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFDF2F8),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFEC4899), width: 2.5),
-          ),
-          child: Text(
-            '🎈 ${data['prompt']}  (${_round + 1}/${_balloonRounds.length})',
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF9D174D)),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(balloons.length, (int i) {
-              return GestureDetector(
-                onTap: () {
-                  if (i == data['correct']) {
-                    setState(() => _score += 1);
-                    if (_round + 1 >= _balloonRounds.length) {
-                      setState(() => _completed = true);
-                      widget.onReward('🎈🎉 أَحْسَنْتَ! فَرْقَعْتَ كُلَّ البَالُونَاتِ الصَّحِيحَةِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                    } else {
-                      setState(() => _round += 1);
-                      widget.onReward('💥 رَائِعٌ! إِجَابَةٌ صَحِيحَةٌ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                    }
-                  } else {
-                    widget.onReward('🎈 هَذَا البَالُونُ يَحْمِلُ «${balloons[i]}»! ابْحَثْ عَنِ البَالُونِ المَطْلُوبِ!', soundFile: 'try_again.mp3');
-                  }
-                },
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 125,
-                      height: 145,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: colors[i % colors.length],
-                        borderRadius: const BorderRadius.all(Radius.elliptical(125, 145)),
-                        border: Border.all(color: Colors.white, width: 3.5),
-                        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 5))],
-                      ),
-                      child: Text(
-                        balloons[i],
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    Container(width: 3, height: 32, color: colors[i % colors.length]),
-                  ],
-                ),
-              );
-            }),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 4. صياد الأسماك
-  Widget _buildFishingGame() {
-    final Map<String, dynamic> data = _fishingRounds[_round];
-    final List> fishList = (data['fish'] as List).cast>();
-
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-          decoration: BoxDecoration(
-            color: const Color(0xFFECFEFF),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF06B6D4), width: 2.5),
-          ),
-          child: Text(
-            '🎣 ${data['prompt']}  (${_round + 1}/${_fishingRounds.length})',
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF155E75)),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF22D3EE), Color(0xFF0284C7)],
-              ),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(fishList.length, (int i) {
-                return GestureDetector(
-                  onTap: () {
-                    if (i == data['correct']) {
-                      setState(() => _score += 1);
-                      if (_round + 1 >= _fishingRounds.length) {
-                        setState(() => _completed = true);
-                        widget.onReward('🐠🎉 صَيَّادٌ مَاهِرٌ! اصْطَدْتَ جَمِيعَ الأَسْمَاكِ الصَّحِيحَةِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                      } else {
-                        setState(() => _round += 1);
-                        widget.onReward('🎣 صَيْدٌ مُوَفَّقٌ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                      }
-                    } else {
-                      widget.onReward('🐟 هَذِهِ السَّمَكَةُ تَحْمِلُ «${fishList[i]['word']}»! حَاوِلْ مَرَّةً أُخْرَى!', soundFile: 'try_again.mp3');
-                    }
-                  },
-                  child: Container(
-                    width: 155,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(235),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: const Color(0xFFFBBF24), width: 3),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(fishList[i]['emoji']!, style: const TextStyle(fontSize: 48)),
-                        const SizedBox(height: 6),
-                        Text(
-                          fishList[i]['word']!,
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 5. قطار الحروف والأرقام
-  Widget _buildTrainGame() {
-    final Map<String, dynamic> data = _trainRounds[_round];
-    final List<String> cars = data['cars'] as List<String>;
-    final List<String> options = data['options'] as List<String>;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Text(
-          '🚂 أَكْمِلِ العَرَبَةَ النَّاقِصَةَ فِي القِطَارِ (${_round + 1}/${_trainRounds.length}):',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF5B21B6)),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('🚂', style: TextStyle(fontSize: 54)),
-            const SizedBox(width: 8),
-            ...cars.map((String c) {
-              final bool isMissing = c == '؟';
-              return Container(
-                width: 96,
-                height: 76,
-                margin: const EdgeInsets.symmetric(horizontal: 5),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isMissing ? const Color(0xFFFEF3C7) : const Color(0xFF8B5CF6),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isMissing ? const Color(0xFFF59E0B) : Colors.white,
-                    width: 3,
-                  ),
-                ),
-                child: Text(
-                  c,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: isMissing ? const Color(0xFFD97706) : Colors.white,
-                  ),
-                ),
-              );
-            }),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(options.length, (int i) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                onPressed: () {
-                  if (i == data['correct']) {
-                    setState(() => _score += 1);
-                    if (_round + 1 >= _trainRounds.length) {
-                      setState(() => _completed = true);
-                      widget.onReward('🚂🎉 رَائِعٌ! انْطَلَقَ القِطَارُ السَّرِيعُ بِنَجَاحٍ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                    } else {
-                      setState(() => _round += 1);
-                      widget.onReward('👏 عَرَبَةٌ صَحِيحَةٌ! القِطَارُ يَتَقَدَّمُ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                    }
-                  } else {
-                    widget.onReward('🤔 جَرِّبْ عَرَبَةً أُخْرَى لِيَكْتَمِلَ التَّرْتِيبُ!', soundFile: 'try_again.mp3');
-                  }
-                },
-                child: Text(options[i], style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-              ),
-            );
-          }),
-        ),
-      ],
-    );
-  }
-
-  // 6. صاروخ الفضاء
-  Widget _buildRocketGame() {
-    final Map<String, dynamic> data = _spaceRounds[_round];
-    final List<String> stars = data['stars'] as List<String>;
-
-    return Row(
-      children: [
-        Container(
-          width: 150,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('🪐 🌙', style: TextStyle(fontSize: 26)),
-              Expanded(
-                child: Align(
-                  alignment: Alignment(0, 1.0 - (_rocketAltitude * 0.4)),
-                  child: const Text('🚀', style: TextStyle(fontSize: 48)),
-                ),
-              ),
-              Text(
-                'الارْتِفَاعُ: $_rocketAltitude / 5',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 18),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '🚀 ${data['prompt']}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Color(0xFF1E3A8A)),
-              ),
-              const SizedBox(height: 16),
-              ...List.generate(stars.length, (int i) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: SizedBox(
-                    width: 320,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      ),
-                      onPressed: () {
-                        if (i == data['correct']) {
-                          setState(() {
-                            _score += 1;
-                            _rocketAltitude += 1;
-                          });
-                          if (_round + 1 >= _spaceRounds.length) {
-                            setState(() => _completed = true);
-                            widget.onReward('🚀🪐 وَصَلَ الصَّارُوخُ إِلَى الكَوَاكِبِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                          } else {
-                            setState(() => _round += 1);
-                            widget.onReward('🔥 انْطِلَاقٌ رَائِعٌ! ارْتَفَعَ الصَّارُوخُ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                          }
-                        } else {
-                          widget.onReward('⭐ اخْتَرِ النَّجْمَةَ الصَّحِيحَةَ لِتَزْوِيدِ الصَّارُوخِ بِالوَقُودِ!', soundFile: 'try_again.mp3');
-                        }
-                      },
-                      child: Text(stars[i], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                );
-              }),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 7. ذاكرة الحيوانات
-  Widget _buildMemoryGame() {
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 12,
-        childAspectRatio: 2.1,
+        ],
       ),
-      itemCount: _memoryCards.length,
-      itemBuilder: (BuildContext context, int idx) {
-        final bool isOpen = _flippedIndices.contains(idx) || _matchedIndices.contains(idx);
-        final bool isMatched = _matchedIndices.contains(idx);
-
-        return GestureDetector(
-          onTap: () {
-            if (isOpen || _flippedIndices.length >= 2) return;
-            setState(() {
-              _flippedIndices.add(idx);
-            });
-            if (_flippedIndices.length == 2) {
-              final int first = _flippedIndices[0];
-              final int second = _flippedIndices[1];
-              if (_memoryCards[first]['id'] == _memoryCards[second]['id']) {
-                Future.delayed(const Duration(milliseconds: 350), () {
-                  if (!mounted) return;
-                  setState(() {
-                    _matchedIndices.addAll([first, second]);
-                    _flippedIndices.clear();
-                    _score += 1;
-                    if (_matchedIndices.length == _memoryCards.length) {
-                      _completed = true;
-                      widget.onReward('🃏🎉 ذَاكِرَةٌ ذَهَبِيَّةٌ! طَابَقْتَ كُلَّ الحَيَوَانَاتِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                    } else {
-                      widget.onReward('👏 تَطَابُقٌ صَحِيحٌ! +5 ⭐', bonusStars: 5, soundFile: 'bravo.mp3');
-                    }
-                  });
-                });
-              } else {
-                Future.delayed(const Duration(milliseconds: 750), () {
-                  if (!mounted) return;
-                  setState(() => _flippedIndices.clear());
-                });
-              }
-            }
-          },
-          child: Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isMatched
-                  ? const Color(0xFF10B981)
-                  : (isOpen ? const Color(0xFFFEF3C7) : const Color(0xFF059669)),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.white, width: 2.5),
-            ),
-            child: Text(
-              isOpen ? _memoryCards[idx]['display']! : '❓',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: isOpen ? 17 : 26,
-                fontWeight: FontWeight.bold,
-                color: isMatched ? Colors.white : const Color(0xFF0F172A),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // 8. سباق الأرنب
-  Widget _buildRaceGame() {
-    final Map<String, dynamic> q = _raceQuestions[_round];
-    final List<String> opts = q['opts'] as List<String>;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFDCFCE7),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFF16A34A), width: 2.5),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  const Text('🏁', style: TextStyle(fontSize: 28)),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment(1.0 - (_rabbitPos * 0.4), 0),
-                      child: const Text('🐰🏎️', style: TextStyle(fontSize: 32)),
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(height: 6),
-              Row(
-                children: [
-                  const Text('🏁', style: TextStyle(fontSize: 28)),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment(1.0 - (_turtlePos * 0.4), 0),
-                      child: const Text('🐢', style: TextStyle(fontSize: 28)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        Text(
-          '⚡ أَجِبْ بِسُرْعَةٍ لِيَتَقَدَّمَ الأَرْنَبُ: ${q['q']}',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(opts.length, (int i) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                ),
-                onPressed: () {
-                  if (i == q['ans']) {
-                    setState(() {
-                      _score += 1;
-                      _rabbitPos = (_rabbitPos + 1).clamp(0, 5);
-                    });
-                    if (_round + 1 >= _raceQuestions.length) {
-                      setState(() => _completed = true);
-                      widget.onReward('🏎️🏆 فُزْتَ بِالسِّبَاقِ وَوَصَلْتَ إِلَى خَطِّ النِّهَايَةِ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                    } else {
-                      setState(() => _round += 1);
-                      widget.onReward('💨 انْطَلَقَ الأَرْنَبُ بِسُرْعَةٍ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                    }
-                  } else {
-                    setState(() {
-                      _turtlePos = (_turtlePos + 1).clamp(0, 4);
-                    });
-                    widget.onReward('🐢 تَقَدَّمَتِ السُّلَحْفَاةُ! أَسْرِعْ بِالإِجَابَةِ الصَّحِيحَةِ!', soundFile: 'try_again.mp3');
-                  }
-                },
-                child: Text(opts[i], style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-            );
-          }),
-        ),
-      ],
-    );
-  }
-
-  // 9. سلة الفواكه
-  Widget _buildFruitBasketGame() {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF10B981)),
-              onPressed: () => setState(() => _basketLane = (_basketLane - 1).clamp(0, 2)),
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: const Text('يَمِينٌ', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Text(
-                '🧺 اِلْتَقِطِ الفَوَاكِهَ اللَّذِيذَةَ ($_caughtCount / 5) وَتَجَنَّبِ الأَحْجَارَ!',
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF065F46)),
-              ),
-            ),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF10B981)),
-              onPressed: () => setState(() => _basketLane = (_basketLane + 1).clamp(0, 2)),
-              icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('يَسَارٌ', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFECFDF5), Color(0xFFD1FAE5)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF10B981), width: 2.5),
-            ),
-            child: Row(
-              children: List.generate(3, (int lane) {
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _basketLane = lane),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          left: lane < 2 ? BorderSide(color: Colors.green.withAlpha(70), width: 1.5) : BorderSide.none,
-                        ),
-                      ),
-                      child: LayoutBuilder(
-                        builder: (BuildContext context, BoxConstraints box) {
-                          return Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              if (_fallingLane == lane)
-                                Positioned(
-                                  top: (_fruitY * (box.maxHeight - 60)).clamp(0.0, box.maxHeight - 55),
-                                  child: Text(_fallingEmoji, style: const TextStyle(fontSize: 40)),
-                                ),
-                              if (_basketLane == lane)
-                                const Positioned(
-                                  bottom: 8,
-                                  child: Text('🧺', style: TextStyle(fontSize: 48)),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // 10. ترتيب الجمل
-  Widget _buildSentenceBuilderGame() {
-    final Map<String, dynamic> data = _sentenceRounds[_round];
-    final List<String> target = data['target'] as List<String>;
-    final List<String> scrambled = data['scrambled'] as List<String>;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Text(
-          '🧩 ${data['hint']}  (${_round + 1}/${_sentenceRounds.length})',
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
-        ),
-        Container(
-          width: double.infinity,
-          height: 68,
-          margin: const EdgeInsets.symmetric(horizontal: 24),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEF3C7),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF59E0B), width: 2.5),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: _builtWords.isEmpty
-                ? [
-                    const Text(
-                      'اضْغَطْ عَلَى الكَلِمَاتِ بِالتَّرْتِيبِ الصَّحِيحِ...',
-                      style: TextStyle(fontSize: 17, color: Color(0xFFB45309), fontWeight: FontWeight.bold),
-                    )
-                  ]
-                : _builtWords
-                    .map((String w) => Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Chip(
-                            backgroundColor: const Color(0xFF10B981),
-                            label: Text(w, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                          ),
-                        ))
-                    .toList(),
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: scrambled.map((String word) {
-            final bool used = _builtWords.contains(word);
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: used ? Colors.grey.shade300 : const Color(0xFFF59E0B),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                onPressed: used
-                    ? null
-                    : () {
-                        setState(() {
-                          _builtWords.add(word);
-                        });
-                        if (_builtWords.length == target.length) {
-                          final bool isExact = _builtWords.join(' ') == target.join(' ');
-                          if (isExact) {
-                            setState(() {
-                              _score += 1;
-                              _builtWords.clear();
-                            });
-                            if (_round + 1 >= _sentenceRounds.length) {
-                              setState(() => _completed = true);
-                              widget.onReward('🧩🎉 عَبْقَرِيُّ اللُّغَةِ! رَتَّبْتَ كُلَّ الجُمَلِ بِإِتْقَانٍ! +25 ⭐', bonusStars: 25, soundFile: 'bravo.mp3');
-                            } else {
-                              setState(() => _round += 1);
-                              widget.onReward('👏 جُمْلَةٌ فَصِيحَةٌ رَائِعَةٌ! +10 ⭐', bonusStars: 10, soundFile: 'bravo.mp3');
-                            }
-                          } else {
-                            widget.onReward('🔄 التَّرْتِيبُ غَيْرُ صَحِيحٍ! حَاوِلْ تَرْتِيبَ الكَلِمَاتِ مَرَّةً أُخْرَى!', soundFile: 'try_again.mp3');
-                            Future.delayed(const Duration(milliseconds: 500), () {
-                              if (mounted) setState(() => _builtWords.clear());
-                            });
-                          }
-                        }
-                      },
-                child: Text(word, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
     );
   }
 }
@@ -4971,7 +4298,7 @@ class _AnimatedForestLandscapePainter extends CustomPainter {
   final List<Color> skyColors;
   final Color hillColor;
 
-  const _AnimatedForestLandscapePainter({
+  _AnimatedForestLandscapePainter({
     required this.progress,
     required this.skyColors,
     required this.hillColor,
@@ -4979,77 +4306,82 @@ class _AnimatedForestLandscapePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Rect fullRect = Offset.zero & size;
+    final double w = size.width;
+    final double h = size.height;
+    final double sway = math.sin(progress * math.pi * 2);
 
     final Paint skyPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: skyColors,
-      ).createShader(fullRect);
-    canvas.drawRect(fullRect, skyPaint);
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), skyPaint);
 
-    final double cloudShift = (progress * size.width) % (size.width + 180) - 90;
     final Paint cloudPaint = Paint()..color = Colors.white.withAlpha(205);
-    _drawCloud(canvas, Offset(cloudShift, size.height * 0.16), 24, cloudPaint);
-    _drawCloud(canvas, Offset((cloudShift + size.width * 0.5) % (size.width + 120) - 60, size.height * 0.24), 19, cloudPaint);
+    final double cloud1X = ((progress * w * 0.4) + w * 0.15) % (w + 160) - 80;
+    final double cloud2X = ((progress * w * 0.25) + w * 0.65) % (w + 180) - 90;
+    _drawCloud(canvas, Offset(cloud1X, h * 0.16), 0.9, cloudPaint);
+    _drawCloud(canvas, Offset(cloud2X, h * 0.24), 0.75, cloudPaint);
 
     final Path backHill = Path()
-      ..moveTo(0, size.height * 0.72)
-      ..quadraticBezierTo(size.width * 0.28, size.height * 0.56, size.width * 0.58, size.height * 0.70)
-      ..quadraticBezierTo(size.width * 0.82, size.height * 0.80, size.width, size.height * 0.64)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+      ..moveTo(0, h * 0.66)
+      ..quadraticBezierTo(w * 0.3, h * 0.52, w * 0.6, h * 0.64)
+      ..quadraticBezierTo(w * 0.82, h * 0.72, w, h * 0.58)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
       ..close();
-    canvas.drawPath(backHill, Paint()..color = hillColor.withAlpha(185));
+    canvas.drawPath(backHill, Paint()..color = hillColor.withAlpha(155));
 
     final Path frontHill = Path()
-      ..moveTo(0, size.height * 0.80)
-      ..quadraticBezierTo(size.width * 0.35, size.height * 0.90, size.width * 0.72, size.height * 0.76)
-      ..quadraticBezierTo(size.width * 0.88, size.height * 0.71, size.width, size.height * 0.80)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
+      ..moveTo(0, h * 0.76)
+      ..quadraticBezierTo(w * 0.25, h * 0.70, w * 0.55, h * 0.78)
+      ..quadraticBezierTo(w * 0.80, h * 0.84, w, h * 0.73)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
       ..close();
     canvas.drawPath(frontHill, Paint()..color = hillColor);
 
-    final double sway = math.sin(progress * math.pi * 2) * 5;
-    _drawStylizedTree(canvas, Offset(size.width * 0.08, size.height * 0.76), 0.95, sway);
-    _drawStylizedTree(canvas, Offset(size.width * 0.92, size.height * 0.75), 1.05, -sway);
+    _drawSwayingTree(canvas, Offset(w * 0.12, h * 0.76), 95, sway * 9, const Color(0xFF15803D));
+    _drawSwayingTree(canvas, Offset(w * 0.88, h * 0.75), 105, -sway * 10, const Color(0xFF166534));
+    _drawSwayingTree(canvas, Offset(w * 0.28, h * 0.70), 65, sway * 6, const Color(0xFF22C55E));
 
-    final Paint flowerRed = Paint()..color = const Color(0xFFEF4444);
-    final Paint flowerYellow = Paint()..color = const Color(0xFFFACC15);
-    for (int i = 1; i <= 7; i++) {
-      final double fx = size.width * (i * 0.12);
-      final double fy = size.height * 0.88 + math.sin(i + progress * 6) * 3;
-      canvas.drawCircle(Offset(fx, fy), 5.0, i.isEven ? flowerRed : flowerYellow);
-      canvas.drawCircle(Offset(fx, fy), 2.0, Paint()..color = Colors.white);
+    final Paint flowerPaint = Paint()..color = const Color(0xFFFACC15);
+    for (int i = 1; i <= 6; i++) {
+      final double fx = (w * i) / 7.0 + (sway * 3);
+      final double fy = h * 0.86 + ((i % 2) * 12);
+      canvas.drawCircle(Offset(fx, fy), 4.5, flowerPaint);
+      canvas.drawCircle(Offset(fx, fy), 1.8, Paint()..color = Colors.white);
     }
   }
 
-  void _drawCloud(Canvas canvas, Offset center, double r, Paint paint) {
-    canvas.drawCircle(center, r, paint);
-    canvas.drawCircle(center.translate(r * 0.95, r * 0.12), r * 0.82, paint);
-    canvas.drawCircle(center.translate(-r * 0.95, r * 0.16), r * 0.78, paint);
+  void _drawCloud(Canvas canvas, Offset center, double scale, Paint paint) {
+    canvas.drawCircle(center, 22 * scale, paint);
+    canvas.drawCircle(center + Offset(20 * scale, 4 * scale), 18 * scale, paint);
+    canvas.drawCircle(center + Offset(-20 * scale, 5 * scale), 16 * scale, paint);
   }
 
-  void _drawStylizedTree(Canvas canvas, Offset base, double scale, double sway) {
+  void _drawSwayingTree(Canvas canvas, Offset base, double height, double swayOffset, Color leafColor) {
     final Paint trunkPaint = Paint()..color = const Color(0xFF78350F);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: base.translate(0, -24 * scale), width: 12 * scale, height: 48 * scale),
+        Rect.fromLTWH(base.dx - 7, base.dy - height * 0.55, 14, height * 0.6),
         const Radius.circular(5),
       ),
       trunkPaint,
     );
-    final Paint leafDark = Paint()..color = const Color(0xFF15803D);
-    final Paint leafLight = Paint()..color = const Color(0xFF22C55E);
-    canvas.drawCircle(base.translate(sway, -56 * scale), 26 * scale, leafDark);
-    canvas.drawCircle(base.translate(sway - 12 * scale, -46 * scale), 19 * scale, leafLight);
-    canvas.drawCircle(base.translate(sway + 12 * scale, -46 * scale), 19 * scale, leafLight);
+
+    final Offset crownCenter = Offset(base.dx + swayOffset, base.dy - height * 0.68);
+    final Paint leafPaint = Paint()..color = leafColor;
+    final Paint highlightLeaf = Paint()..color = const Color(0xFF4ADE80).withAlpha(160);
+
+    canvas.drawCircle(crownCenter, height * 0.34, leafPaint);
+    canvas.drawCircle(crownCenter + Offset(-height * 0.22, height * 0.08), height * 0.26, leafPaint);
+    canvas.drawCircle(crownCenter + Offset(height * 0.22, height * 0.08), height * 0.26, leafPaint);
+    canvas.drawCircle(crownCenter + Offset(-height * 0.08, -height * 0.1), height * 0.18, highlightLeaf);
   }
 
   @override
-  bool shouldRepaint(covariant _AnimatedForestLandscapePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.hillColor != hillColor;
-  }
+  bool shouldRepaint(covariant _AnimatedForestLandscapePainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.hillColor != hillColor;
 }
