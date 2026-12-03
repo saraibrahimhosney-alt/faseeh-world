@@ -4,7 +4,9 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -191,6 +193,20 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
 
   int _selectedGameIndex = -1;
   int _selectedFunGameIndex = -1;
+  Map<String, int> _highScores = {};
+  List<String> _ownedAccessories = ['none'];
+  String _equippedAccessory = 'none';
+  int _completedStoriesCount = 0;
+  int _completedEduGamesCount = 0;
+
+  static const List<Map<String, dynamic>> _owlAccessories = [
+    {'id': 'none', 'name': 'بِدُونِ إِكْسِسْوَارٍ', 'emoji': '', 'price': 0},
+    {'id': 'bow', 'name': 'فِيُونْكَةُ الفَرَحِ', 'emoji': '🎀', 'price': 15},
+    {'id': 'glasses', 'name': 'نَظَّارَةُ العَالِمِ', 'emoji': '🕶️', 'price': 20},
+    {'id': 'scarf', 'name': 'وِشَاحُ المُغَامِرِ', 'emoji': '🧣', 'price': 25},
+    {'id': 'crown', 'name': 'تَاجُ الذَّكَاءِ', 'emoji': '👑', 'price': 30},
+    {'id': 'grad', 'name': 'قُبَّعَةُ التَّفَوُّقِ', 'emoji': '🎓', 'price': 40},
+  ];
   int _currentGameQuestionIndex = 0;
   int? _selectedGameOptionIndex;
   int _gameCorrectCount = 0;
@@ -1116,6 +1132,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
         });
       }
     });
+    _loadProgress();
     Future.delayed(const Duration(milliseconds: 600), () {
       _playAudioTrack('welcome.mp3', _owlBubble);
     });
@@ -1129,6 +1146,359 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     _ambiencePlayer.dispose();
     _sfxPlayer.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadProgress() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final int? savedStars = prefs.getInt('faseeh_stars');
+      final String? savedScoresJson = prefs.getString('faseeh_high_scores');
+      final List<String>? savedOwned = prefs.getStringList('faseeh_owned_accessories');
+      final String? savedEquipped = prefs.getString('faseeh_equipped_accessory');
+
+      if (!mounted) return;
+      setState(() {
+        if (savedStars != null) _stars = savedStars;
+        if (savedScoresJson != null && savedScoresJson.isNotEmpty) {
+          final Map<String, dynamic> decoded = jsonDecode(savedScoresJson) as Map<String, dynamic>;
+          _highScores = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+        }
+        if (savedOwned != null && savedOwned.isNotEmpty) {
+          _ownedAccessories = savedOwned;
+        }
+        if (savedEquipped != null && _ownedAccessories.contains(savedEquipped)) {
+          _equippedAccessory = savedEquipped;
+        }
+        _completedStoriesCount = prefs.getInt('faseeh_stories_done') ?? 0;
+        _completedEduGamesCount = prefs.getInt('faseeh_edu_games_done') ?? 0;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _saveProgress() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('faseeh_stars', _stars);
+      await prefs.setString('faseeh_high_scores', jsonEncode(_highScores));
+      await prefs.setStringList('faseeh_owned_accessories', _ownedAccessories);
+      await prefs.setString('faseeh_equipped_accessory', _equippedAccessory);
+      await prefs.setInt('faseeh_stories_done', _completedStoriesCount);
+      await prefs.setInt('faseeh_edu_games_done', _completedEduGamesCount);
+    } catch (_) {}
+  }
+
+  Future<void> _showParentReportGateDialog() async {
+    final TextEditingController ansCtrl = TextEditingController();
+    bool unlocked = false;
+    String? errorMsg;
+
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setDialogState) {
+            if (!unlocked) {
+              return Directionality(
+                textDirection: TextDirection.rtl,
+                child: AlertDialog(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  title: const Text('🔒 تَقْرِيرُ وَلِيِّ الأَمْرِ وَالمُعَلِّمِ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'لِلْكِبَارِ فَقَطْ: أَجِبْ عَنِ السُّؤَالِ التَّالِي لِفَتْحِ التَّقْرِيرِ ( ٨ + ٧ = ؟ )',
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.5, color: Color(0xFF0284C7)),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: ansCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: 'اكتب الرقم 15 هنا',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        ),
+                      ),
+                      if (errorMsg != null) ...[
+                        const SizedBox(height: 8),
+                        Text(errorMsg!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 13)),
+                      ],
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: const Text('إِلْغَاءٌ', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (ansCtrl.text.trim() == '15') {
+                          setDialogState(() {
+                            unlocked = true;
+                            errorMsg = null;
+                          });
+                        } else {
+                          setDialogState(() => errorMsg = 'الإجابة غير صحيحة، حاول مرة أخرى');
+                        }
+                      },
+                      child: const Text('فَتْحُ التَّقْرِيرِ', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            final List<Map<String, String>> funTitles = [
+              {'emoji': '🎈', 'title': 'فَرْقَعَةُ البَالُونَاتِ'},
+              {'emoji': '✈️', 'title': 'مُغَامَرَةُ الطَّائِرَةِ'},
+              {'emoji': '🐰', 'title': 'قَفَزَاتُ الأَرْنَبِ'},
+              {'emoji': '🫧', 'title': 'فَرْقَعَةُ الفُقَاعَاتِ'},
+              {'emoji': '🚀', 'title': 'طَائِرَةُ الفَضَاءِ'},
+              {'emoji': '🐸', 'title': 'قَفْزَةُ الضِّفْدَعِ'},
+            ];
+
+            final String insight = _completedStoriesCount == 0
+                ? '💡 تَوْصِيَةٌ: شَجِّعِ الطِّفْلَ عَلَى قِرَاءَةِ قِصَّةٍ وَاحِدَةٍ وَالإِجَابَةِ عَنْ سُؤَالِهَا لِتَنْمِيَةِ الفَهْمِ.'
+                : _completedEduGamesCount < 2
+                    ? '💡 تَوْصِيَةٌ: جَمِيلٌ! يُنْصَحُ بِمُمَارَسَةِ المَزِيدِ مِنَ الأَلْعَابِ التَّعْلِيمِيَّةِ لِتَقْوِيَةِ المُفْرَدَاتِ.'
+                    : '🌟 مُمْتَازٌ! تَقَدُّمُ الطِّفْلِ مُتَوَازِنٌ بَيْنَ القِرَاءَةِ وَالتَّعَلُّمِ وَالمَرَحِ.';
+
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                title: const Text('📊 تَقْرِيرُ تَقَدُّمِ الطِّفْلِ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Color(0xFF0F172A))),
+                content: SizedBox(
+                  width: 480,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _reportStatTile('⭐ النُّجُومُ', '$_stars', const Color(0xFFF59E0B)),
+                            const SizedBox(width: 8),
+                            _reportStatTile('📖 القِصَصُ', '$_completedStoriesCount', const Color(0xFF8B5CF6)),
+                            const SizedBox(width: 8),
+                            _reportStatTile('🎓 تَعْلِيمِيَّةٌ', '$_completedEduGamesCount', const Color(0xFF10B981)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0F9FF),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFF38BDF8), width: 1.5),
+                          ),
+                          child: Text(insight, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0369A1))),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('🏆 أَعْلَى الدَّرَجَاتِ فِي أَلْعَابِ المَرَحِ:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF0F172A))),
+                        const SizedBox(height: 6),
+                        ...List.generate(funTitles.length, (int i) {
+                          final int best = _highScores['fun_$i'] ?? 0;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 5),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF8FAFC),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('${funTitles[i]['emoji']} ${funTitles[i]['title']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Text(
+                                    best > 0 ? '$best نُقْطَةً' : 'لَمْ تُلْعَبْ بَعْدُ',
+                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: best > 0 ? const Color(0xFF059669) : const Color(0xFF94A3B8)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        _stars = 25;
+                        _highScores.clear();
+                        _ownedAccessories = ['none'];
+                        _equippedAccessory = 'none';
+                        _completedStoriesCount = 0;
+                        _completedEduGamesCount = 0;
+                      });
+                      _saveProgress();
+                      setDialogState(() {});
+                    },
+                    child: const Text('إِعَادَةُ تَعْيِينِ التَّقَدُّمِ', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('إِغْلَاقٌ', style: TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _reportStatTile(String label, String value, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: color.withAlpha(25),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color, width: 2),
+        ),
+        child: Column(
+          children: [
+            Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+            const SizedBox(height: 2),
+            Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF334155))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String get _equippedAccessoryEmoji {
+    for (final item in _owlAccessories) {
+      if (item['id'] == _equippedAccessory) {
+        return item['emoji'] as String;
+      }
+    }
+    return '';
+  }
+
+  Future<void> _showOwlShopDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setDialogState) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: AlertDialog(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('🛍️ مَتْجَرُ البُومَةِ «حَكِيمٍ»', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(14)),
+                      child: Text('⭐ $_stars', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF92400E))),
+                    ),
+                  ],
+                ),
+                content: SizedBox(
+                  width: 420,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: _owlAccessories.map((item) {
+                        final String id = item['id'] as String;
+                        final String name = item['name'] as String;
+                        final String emoji = item['emoji'] as String;
+                        final int price = item['price'] as int;
+                        final bool isOwned = _ownedAccessories.contains(id);
+                        final bool isEquipped = _equippedAccessory == id;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isEquipped ? const Color(0xFFECFDF5) : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isEquipped ? const Color(0xFF10B981) : const Color(0xFFCBD5E1),
+                              width: isEquipped ? 2.5 : 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(emoji.isEmpty ? '🦉' : emoji, style: const TextStyle(fontSize: 28)),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                                    if (!isOwned)
+                                      Text('السِّعْرُ: $price ⭐', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFFD97706))),
+                                  ],
+                                ),
+                              ),
+                              if (isEquipped)
+                                const Chip(
+                                  label: Text('مُرَكَّبٌ ✅', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.white)),
+                                  backgroundColor: Color(0xFF10B981),
+                                )
+                              else if (isOwned)
+                                FilledButton(
+                                  style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0284C7)),
+                                  onPressed: () {
+                                    setState(() => _equippedAccessory = id);
+                                    setDialogState(() {});
+                                    _saveProgress();
+                                  },
+                                  child: const Text('تَرْكِيبٌ', style: TextStyle(fontWeight: FontWeight.bold)),
+                                )
+                              else
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: _stars >= price ? const Color(0xFFF59E0B) : Colors.grey.shade400,
+                                  ),
+                                  onPressed: _stars >= price
+                                      ? () {
+                                          setState(() {
+                                            _stars -= price;
+                                            _ownedAccessories.add(id);
+                                            _equippedAccessory = id;
+                                          });
+                                          setDialogState(() {});
+                                          _saveProgress();
+                                          _playAudioTrack('bravo.mp3', '🎉 مَبْرُوكٌ! اشْتَرَيْتَ $name لِلْبُومَةِ حَكِيمٍ!');
+                                        }
+                                      : null,
+                                  child: Text('شِرَاءٌ ($price ⭐)', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('إِغْلَاقٌ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   String _extractPlaylistId(String rawInput) {
@@ -1769,6 +2139,112 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     } catch (_) {}
   }
 
+  late final Map<String, Uint8List> _funSfxCache = {
+    'pop': _generateToneWav(freqStart: 420, freqEnd: 920, durationSec: 0.085, volume: 0.85),
+    'jump': _generateToneWav(freqStart: 280, freqEnd: 640, durationSec: 0.13, volume: 0.8),
+    'star': _generateChimeWav(),
+    'hit': _generateToneWav(freqStart: 190, freqEnd: 95, durationSec: 0.16, volume: 0.9),
+  };
+
+  Uint8List _generateToneWav({
+    required double freqStart,
+    required double freqEnd,
+    required double durationSec,
+    required double volume,
+  }) {
+    const int sampleRate = 22050;
+    final int numSamples = (sampleRate * durationSec).toInt();
+    final ByteData buffer = ByteData(44 + numSamples);
+
+    void writeStr(int offset, String s) {
+      for (int i = 0; i < s.length; i++) {
+        buffer.setUint8(offset + i, s.codeUnitAt(i));
+      }
+    }
+
+    writeStr(0, 'RIFF');
+    buffer.setUint32(4, 36 + numSamples, Endian.little);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    buffer.setUint32(16, 16, Endian.little);
+    buffer.setUint16(20, 1, Endian.little);
+    buffer.setUint16(22, 1, Endian.little);
+    buffer.setUint32(24, sampleRate, Endian.little);
+    buffer.setUint32(28, sampleRate, Endian.little);
+    buffer.setUint16(32, 1, Endian.little);
+    buffer.setUint16(34, 8, Endian.little);
+    writeStr(36, 'data');
+    buffer.setUint32(40, numSamples, Endian.little);
+
+    double phase = 0.0;
+    for (int i = 0; i < numSamples; i++) {
+      final double progress = i / numSamples;
+      final double freq = freqStart + (freqEnd - freqStart) * progress;
+      phase += (2.0 * math.pi * freq) / sampleRate;
+      final double envelope = (1.0 - progress) * math.sin(math.min(1.0, progress * 10) * math.pi / 2);
+      final int sample = (128 + math.sin(phase) * envelope * volume * 115).clamp(0, 255).toInt();
+      buffer.setUint8(44 + i, sample);
+    }
+    return buffer.buffer.asUint8List();
+  }
+
+  Uint8List _generateChimeWav() {
+    const int sampleRate = 22050;
+    final int numSamples = (sampleRate * 0.18).toInt();
+    final ByteData buffer = ByteData(44 + numSamples);
+
+    void writeStr(int offset, String s) {
+      for (int i = 0; i < s.length; i++) {
+        buffer.setUint8(offset + i, s.codeUnitAt(i));
+      }
+    }
+
+    writeStr(0, 'RIFF');
+    buffer.setUint32(4, 36 + numSamples, Endian.little);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    buffer.setUint32(16, 16, Endian.little);
+    buffer.setUint16(20, 1, Endian.little);
+    buffer.setUint16(22, 1, Endian.little);
+    buffer.setUint32(24, sampleRate, Endian.little);
+    buffer.setUint32(28, sampleRate, Endian.little);
+    buffer.setUint16(32, 1, Endian.little);
+    buffer.setUint16(34, 8, Endian.little);
+    writeStr(36, 'data');
+    buffer.setUint32(40, numSamples, Endian.little);
+
+    double phase = 0.0;
+    for (int i = 0; i < numSamples; i++) {
+      final double progress = i / numSamples;
+      final double freq = progress < 0.45 ? 1046.5 : 1318.5; // C6 -> E6
+      phase += (2.0 * math.pi * freq) / sampleRate;
+      final double envelope = 1.0 - progress;
+      final int sample = (128 + math.sin(phase) * envelope * 105).clamp(0, 255).toInt();
+      buffer.setUint8(44 + i, sample);
+    }
+    return buffer.buffer.asUint8List();
+  }
+
+  Future<void> _playFunSfx(String type) async {
+    try {
+      if (type == 'pop') {
+        HapticFeedback.lightImpact();
+      } else if (type == 'jump') {
+        HapticFeedback.selectionClick();
+      } else if (type == 'star') {
+        HapticFeedback.mediumImpact();
+      } else if (type == 'hit') {
+        HapticFeedback.heavyImpact();
+      }
+      final Uint8List? wav = _funSfxCache[type];
+      if (wav != null) {
+        await _sfxPlayer.stop();
+        await _sfxPlayer.setReleaseMode(ReleaseMode.stop);
+        await _sfxPlayer.play(BytesSource(wav), volume: 1.0);
+      }
+    } catch (_) {}
+  }
+
   Future<void> _playPageFlipSound() async {
     try {
       await _sfxPlayer.stop();
@@ -1790,6 +2266,7 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
       _owlBounce = true;
       _stars += bonusStars;
     });
+    if (bonusStars != 0) _saveProgress();
     try {
       await _player.stop();
       await _player.setReleaseMode(ReleaseMode.stop);
@@ -1982,7 +2459,18 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
               child: Container(
                 padding: const EdgeInsets.all(2.5),
                 decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFBBF24), width: 3), color: Colors.white),
-                child: ClipOval(child: Image.asset('assets/images/owl_mascot.png', width: 46, height: 46, fit: BoxFit.cover)),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    ClipOval(child: Image.asset('assets/images/owl_mascot.png', width: 46, height: 46, fit: BoxFit.cover)),
+                    if (_equippedAccessoryEmoji.isNotEmpty)
+                      Positioned(
+                        top: -10,
+                        right: -6,
+                        child: Text(_equippedAccessoryEmoji, style: const TextStyle(fontSize: 22)),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2002,18 +2490,34 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
               icon: Icon(_isPlaying ? Icons.stop_rounded : Icons.volume_up_rounded, size: 24),
             ),
           const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 2.5),
+          IconButton.filledTonal(
+            tooltip: 'تَقْرِيرُ وَلِيِّ الأَمْرِ 🔒',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withAlpha(235),
+              foregroundColor: const Color(0xFF0F172A),
+              padding: const EdgeInsets.all(9),
             ),
-            child: Row(
-              children: [
-                const Text('⭐ ', style: TextStyle(fontSize: 17)),
-                Text('$_stars', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
-              ],
+            onPressed: _showParentReportGateDialog,
+            icon: const Icon(Icons.assessment_rounded, size: 22),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: _showOwlShopDialog,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFFFBBF24), Color(0xFFD97706)]),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.white, width: 2.5),
+              ),
+              child: Row(
+                children: [
+                  const Text('⭐ ', style: TextStyle(fontSize: 17)),
+                  Text('$_stars', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+                  const SizedBox(width: 6),
+                  const Text('🛍️', style: TextStyle(fontSize: 16)),
+                ],
+              ),
             ),
           ),
         ],
@@ -3110,6 +3614,10 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                           _storyQuizSelectedOption = idx;
                         });
                         if (isCorrect) {
+                          if (!alreadyAnsweredCorrectly) {
+                            setState(() => _completedStoriesCount += 1);
+                            _saveProgress();
+                          }
                           _playAudioTrack(
                             'bravo.mp3',
                             '🎉👏 إِجَابَةٌ صَحِيحَةٌ يَا بَطَلَ القِرَاءَةِ! +20 نَجْمَةً!',
@@ -3440,8 +3948,10 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                                   setState(() {
                                     _isGameCompleted = true;
                                     _stars += 25;
+                                    _completedEduGamesCount += 1;
                                     _owlBubble = '🏆 مَبْرُوكٌ! أَكْمَلْتَ جَمِيعَ أَسْئِلَةِ ${game.categoryTitle}!';
                                   });
+                                  _saveProgress();
                                 }
                               },
                               icon: Icon(isLastQ ? Icons.emoji_events_rounded : Icons.arrow_back_rounded, size: 22),
@@ -3521,6 +4031,14 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
                         item['sub'] as String,
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                       ),
+                      if ((_highScores['fun_$i'] ?? 0) > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            '🏆 أَعْلَى دَرَجَةٍ: ${_highScores['fun_$i']}',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -3534,11 +4052,20 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
 
   Widget _buildSingleFunGameStage(int index) {
     void onGameEnd(int score, int bonusStars) {
+      final String key = 'fun_$index';
+      final int prevBest = _highScores[key] ?? 0;
+      final bool isNewRecord = score > prevBest;
+      if (isNewRecord) {
+        setState(() => _highScores[key] = score);
+      }
       _playAudioTrack(
         'bravo.mp3',
-        '🏆 مَبْرُوكٌ! حَقَّقْتَ $score نُقْطَةً وَرَبِحْتَ $bonusStars نَجْمَةً!',
+        isNewRecord
+            ? '🎉🏆 رَقْمٌ قِيَاسِيٌّ جَدِيدٌ! حَقَّقْتَ $score نُقْطَةً وَرَبِحْتَ $bonusStars نَجْمَةً!'
+            : '🏆 مَبْرُوكٌ! حَقَّقْتَ $score نُقْطَةً وَرَبِحْتَ $bonusStars نَجْمَةً!',
         bonusStars: bonusStars,
       );
+      _saveProgress();
     }
 
     void onBackToHub() {
@@ -3550,17 +4077,17 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
 
     switch (index) {
       case 0:
-        return FunBalloonPopGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunBalloonPopGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
       case 1:
-        return FunAirplaneGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunAirplaneGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
       case 2:
-        return FunBunnyJumpGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunBunnyJumpGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
       case 3:
-        return FunBubbleBlitzGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunBubbleBlitzGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
       case 4:
-        return FunSpacePlaneGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunSpacePlaneGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
       default:
-        return FunFrogJumpGame(onGameEnd: onGameEnd, onBack: onBackToHub);
+        return FunFrogJumpGame(onGameEnd: onGameEnd, onBack: onBackToHub, onSfx: _playFunSfx);
     }
   }
 }
@@ -3850,7 +4377,8 @@ class _PopFx {
 class FunBalloonPopGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunBalloonPopGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunBalloonPopGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunBalloonPopGame> createState() => _FunBalloonPopGameState();
@@ -3962,6 +4490,7 @@ class _FunBalloonPopGameState extends State<FunBalloonPopGame> {
                         top: b.y,
                         child: GestureDetector(
                           onTap: () {
+                            widget.onSfx(b.points > 1 ? 'star' : 'pop');
                             setState(() {
                               _score += b.points;
                               _pops.add(_PopFx(x: b.x, y: b.y, text: '💥 +${b.points}'));
@@ -4014,7 +4543,8 @@ class _SkyItem {
 class FunAirplaneGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunAirplaneGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunAirplaneGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunAirplaneGame> createState() => _FunAirplaneGameState();
@@ -4080,12 +4610,14 @@ class _FunAirplaneGameState extends State<FunAirplaneGame> {
           if ((item.x - planeX).abs() < 42 && (item.y - _planeY).abs() < 42) {
             toRemove.add(item);
             if (item.isHazard) {
+              widget.onSfx('hit');
               _lives--;
               if (_lives <= 0) {
                 _finishGame();
                 return;
               }
             } else {
+              widget.onSfx('star');
               _score += item.emoji == '⭐' ? 3 : 2;
             }
           } else if (item.x < -60) {
@@ -4129,7 +4661,10 @@ class _FunAirplaneGameState extends State<FunAirplaneGame> {
           _h = constraints.maxHeight;
           return GestureDetector(
             onTapDown: (_) {
-              if (_phase == 1) setState(() => _planeVy = -6.8);
+              if (_phase == 1) {
+                widget.onSfx('jump');
+                setState(() => _planeVy = -6.8);
+              }
             },
             child: Container(
               decoration: const BoxDecoration(
@@ -4201,7 +4736,8 @@ class _RunnerObj {
 class FunBunnyJumpGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunBunnyJumpGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunBunnyJumpGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunBunnyJumpGame> createState() => _FunBunnyJumpGameState();
@@ -4271,8 +4807,10 @@ class _FunBunnyJumpGameState extends State<FunBunnyJumpGame> {
           if ((o.x - bunnyX).abs() < 36 && (_jumpOffset - objYOffset).abs() < 42) {
             removeList.add(o);
             if (o.isReward) {
+              widget.onSfx('star');
               _score += o.emoji == '⭐' ? 3 : 2;
             } else {
+              widget.onSfx('hit');
               _lives--;
               if (_lives <= 0) {
                 _finishGame();
@@ -4291,6 +4829,7 @@ class _FunBunnyJumpGameState extends State<FunBunnyJumpGame> {
 
   void _jump() {
     if (_phase == 1 && _jumpOffset <= 2) {
+      widget.onSfx('jump');
       setState(() => _jumpVy = 14.5);
     }
   }
@@ -4407,7 +4946,8 @@ class _BubbleEntity {
 class FunBubbleBlitzGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunBubbleBlitzGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunBubbleBlitzGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunBubbleBlitzGame> createState() => _FunBubbleBlitzGameState();
@@ -4523,6 +5063,7 @@ class _FunBubbleBlitzGameState extends State<FunBubbleBlitzGame> {
                         top: b.y,
                         child: GestureDetector(
                           onTap: () {
+                            widget.onSfx(b.points > 1 ? 'star' : 'pop');
                             setState(() {
                               _score += b.points;
                               _pops.add(_PopFx(x: b.x, y: b.y, text: '✨ +${b.points}'));
@@ -4591,7 +5132,8 @@ class _LaserShot {
 class FunSpacePlaneGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunSpacePlaneGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunSpacePlaneGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunSpacePlaneGame> createState() => _FunSpacePlaneGameState();
@@ -4663,6 +5205,7 @@ class _FunSpacePlaneGameState extends State<FunSpacePlaneGame> {
             if ((l.x - (t.x + 20)).abs() < 30 && (l.y - (t.y + 20)).abs() < 30) {
               hitLasers.add(l);
               hitTargets.add(t);
+              widget.onSfx(t.points > 1 ? 'star' : 'pop');
               _score += t.points;
               _pops.add(_PopFx(x: t.x, y: t.y, text: '💥 +${t.points}'));
               break;
@@ -4785,7 +5328,8 @@ class _FunSpacePlaneGameState extends State<FunSpacePlaneGame> {
 class FunFrogJumpGame extends StatefulWidget {
   final FunGameFinishCallback onGameEnd;
   final VoidCallback onBack;
-  const FunFrogJumpGame({super.key, required this.onGameEnd, required this.onBack});
+  final ValueChanged<String> onSfx;
+  const FunFrogJumpGame({super.key, required this.onGameEnd, required this.onBack, required this.onSfx});
 
   @override
   State<FunFrogJumpGame> createState() => _FunFrogJumpGameState();
@@ -4837,12 +5381,14 @@ class _FunFrogJumpGameState extends State<FunFrogJumpGame> {
       _frogLane = lane;
       _isJumping = true;
       if (landed == '🐊') {
+        widget.onSfx('hit');
         _lives--;
         if (_lives <= 0) {
           _finishGame();
           return;
         }
       } else {
+        widget.onSfx(landed == '⭐' ? 'star' : 'jump');
         _score += landed == '⭐' ? 3 : 1;
       }
       _randomizeLanes();
