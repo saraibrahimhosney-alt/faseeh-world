@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -6,7 +7,6 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -1148,42 +1148,54 @@ class _FaseehHomeScreenState extends State<FaseehHomeScreen>
     super.dispose();
   }
 
+  Future<File> _getProgressFile() async {
+    final Directory filesDir = Directory('${Directory.systemTemp.parent.path}/files');
+    if (!await filesDir.exists()) {
+      await filesDir.create(recursive: true);
+    }
+    return File('${filesDir.path}/faseeh_progress.json');
+  }
+
   Future<void> _loadProgress() async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      final int? savedStars = prefs.getInt('faseeh_stars');
-      final String? savedScoresJson = prefs.getString('faseeh_high_scores');
-      final List<String>? savedOwned = prefs.getStringList('faseeh_owned_accessories');
-      final String? savedEquipped = prefs.getString('faseeh_equipped_accessory');
+      final File file = await _getProgressFile();
+      if (!await file.exists()) return;
+      final String raw = await file.readAsString();
+      if (raw.isEmpty) return;
+      final Map<String, dynamic> data = jsonDecode(raw) as Map<String, dynamic>;
 
       if (!mounted) return;
       setState(() {
-        if (savedStars != null) _stars = savedStars;
-        if (savedScoresJson != null && savedScoresJson.isNotEmpty) {
-          final Map<String, dynamic> decoded = jsonDecode(savedScoresJson) as Map<String, dynamic>;
-          _highScores = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+        if (data['stars'] is num) _stars = (data['stars'] as num).toInt();
+        if (data['highScores'] is Map) {
+          final Map<String, dynamic> hs = Map<String, dynamic>.from(data['highScores'] as Map);
+          _highScores = hs.map((k, v) => MapEntry(k, (v as num).toInt()));
         }
-        if (savedOwned != null && savedOwned.isNotEmpty) {
-          _ownedAccessories = savedOwned;
+        if (data['ownedAccessories'] is List) {
+          final List<String> owned = (data['ownedAccessories'] as List).map((e) => e.toString()).toList();
+          if (owned.isNotEmpty) _ownedAccessories = owned;
         }
-        if (savedEquipped != null && _ownedAccessories.contains(savedEquipped)) {
-          _equippedAccessory = savedEquipped;
+        if (data['equippedAccessory'] is String && _ownedAccessories.contains(data['equippedAccessory'])) {
+          _equippedAccessory = data['equippedAccessory'] as String;
         }
-        _completedStoriesCount = prefs.getInt('faseeh_stories_done') ?? 0;
-        _completedEduGamesCount = prefs.getInt('faseeh_edu_games_done') ?? 0;
+        if (data['storiesDone'] is num) _completedStoriesCount = (data['storiesDone'] as num).toInt();
+        if (data['eduGamesDone'] is num) _completedEduGamesCount = (data['eduGamesDone'] as num).toInt();
       });
     } catch (_) {}
   }
 
   Future<void> _saveProgress() async {
     try {
-      final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('faseeh_stars', _stars);
-      await prefs.setString('faseeh_high_scores', jsonEncode(_highScores));
-      await prefs.setStringList('faseeh_owned_accessories', _ownedAccessories);
-      await prefs.setString('faseeh_equipped_accessory', _equippedAccessory);
-      await prefs.setInt('faseeh_stories_done', _completedStoriesCount);
-      await prefs.setInt('faseeh_edu_games_done', _completedEduGamesCount);
+      final File file = await _getProgressFile();
+      final Map<String, dynamic> data = {
+        'stars': _stars,
+        'highScores': _highScores,
+        'ownedAccessories': _ownedAccessories,
+        'equippedAccessory': _equippedAccessory,
+        'storiesDone': _completedStoriesCount,
+        'eduGamesDone': _completedEduGamesCount,
+      };
+      await file.writeAsString(jsonEncode(data));
     } catch (_) {}
   }
 
