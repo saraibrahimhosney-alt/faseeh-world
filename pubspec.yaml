@@ -1,17 +1,16 @@
 name: faseeh_world
-description: تطبيق عالم فصيح التعليمي التفاعلي للأطفال
+description: تطبيق عالم فصيح لتعليم العربية والقرآن للأطفال.
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
   audioplayers: ^6.1.0
-  video_player: ^2.9.2
-  youtube_explode_dart: ^2.3.10
+  webview_flutter: ^4.10.0
 
 dev_dependencies:
   flutter_test:
