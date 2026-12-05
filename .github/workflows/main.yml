@@ -20,6 +20,7 @@ jobs:
       - name: Prepare assets and pubspec
         run: |
           flutter create . --platforms=android --project-name faseeh_world
+          [ -f "stage3_lib_final.zip" ] && unzip -o stage3_lib_final.zip
           mkdir -p assets/images assets/audio
           find . -maxdepth 2 -type f -name "*.png" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/images/ \;
           find . -maxdepth 2 -type f -name "*.mp3" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/audio/ \;
