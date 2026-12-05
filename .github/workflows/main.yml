@@ -17,24 +17,34 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Prepare assets and pubspec
+      - name: Prepare assets, icon and pubspec
         run: |
           flutter create . --platforms=android --project-name faseeh_world
-          [ -f "faseeh_lib_fixed.zip" ] && unzip -o faseeh_lib_fixed.zip
+          [ -f "faseeh_pro_final_lib.zip" ] && unzip -o faseeh_pro_final_lib.zip
+          if [ -f "app_icon.png.jpeg" ]; then
+            ffmpeg -y -i app_icon.png.jpeg app_icon.png 2>/dev/null || cp app_icon.png.jpeg app_icon.png
+          fi
           mkdir -p assets/images assets/audio
           find . -maxdepth 2 -type f -name "*.png" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/images/ \;
           find . -maxdepth 2 -type f -name "*.mp3" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/audio/ \;
-          flutter pub add audioplayers webview_flutter
+          flutter pub add audioplayers webview_flutter speech_to_text flutter_tts share_plus
+          flutter pub add --dev flutter_launcher_icons
           python3 -c '
           from pathlib import Path
           p = Path("pubspec.yaml")
           t = p.read_text(encoding="utf-8")
           if "assets/images/" not in t:
               t = t.replace("  uses-material-design: true\n", "  uses-material-design: true\n  assets:\n    - assets/images/\n    - assets/audio/\n")
+          if "flutter_launcher_icons:" not in t and Path("assets/images/app_icon.png").exists():
+              t += "\nflutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n"
           p.write_text(t, encoding="utf-8")
           '
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
+      - run: |
+          if [ -f "assets/images/app_icon.png" ]; then
+            dart run flutter_launcher_icons
+          fi
       - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
