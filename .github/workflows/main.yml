@@ -1,7 +1,8 @@
-name: Build Faseeh World Android APK
+name: Build Faseeh World APK
+
 on:
   push:
-    branches: [main, master]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -9,42 +10,78 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
+          distribution: 'zulu'
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          cache: true
+          channel: 'stable'
+
       - name: Prepare assets, icon and pubspec
         run: |
+          rm -rf android ios web linux macos windows lib test pubspec.yaml
           flutter create . --platforms=android --project-name faseeh_world
-          [ -f "faseeh_pro_final_lib.zip" ] && unzip -o faseeh_pro_final_lib.zip
-          if [ -f "app_icon.png.jpeg" ]; then
-            ffmpeg -y -i app_icon.png.jpeg app_icon.png 2>/dev/null || cp app_icon.png.jpeg app_icon.png
+          rm -rf lib
+
+          if [ -f "faseeh_letters_complete_lib.zip" ]; then
+            ZIP_FILE="faseeh_letters_complete_lib.zip"
+          else
+            ZIP_FILE=$(ls -t *.zip | head -n 1)
           fi
+          echo "Using zip: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d .
+
+          if ! grep -q "FaseehWorldApp" lib/main.dart; then
+            echo "ERROR: lib/main.dart does not contain FaseehWorldApp!"
+            exit 1
+          fi
+
           mkdir -p assets/images assets/audio
-          find . -maxdepth 2 -type f -name "*.png" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/images/ \;
-          find . -maxdepth 2 -type f -name "*.mp3" ! -path "./android/*" ! -path "./assets/*" -exec cp {} assets/audio/ \;
+          if [ -f "app_icon.png.jpeg" ]; then
+            ffmpeg -y -i "app_icon.png.jpeg" "assets/images/app_icon.png"
+          elif [ -f "app_icon.png" ]; then
+            cp -f "app_icon.png" "assets/images/app_icon.png"
+          fi
+
+          for f in *.png; do
+            [ -e "$f" ] && [ "$f" != "app_icon.png" ] && cp -f "$f" assets/images/ || true
+          done
+          for f in *.mp3; do
+            [ -e "$f" ] && cp -f "$f" assets/audio/ || true
+          done
+
           flutter pub add audioplayers webview_flutter speech_to_text flutter_tts share_plus
           flutter pub add --dev flutter_launcher_icons
+
           python3 -c '
-          from pathlib import Path
-          p = Path("pubspec.yaml")
-          t = p.read_text(encoding="utf-8")
-          if "assets/images/" not in t:
-              t = t.replace("  uses-material-design: true\n", "  uses-material-design: true\n  assets:\n    - assets/images/\n    - assets/audio/\n")
-          p.write_text(t, encoding="utf-8")
+          p = "android/app/src/main/AndroidManifest.xml"
+          t = open(p).read()
+          perms = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"
+          if "RECORD_AUDIO" not in t:
+              t = t.replace("<application", perms + "\n    <application", 1)
+          open(p, "w").write(t)
+
+          y = open("pubspec.yaml").read()
+          if "assets/images/" not in y:
+              y += "\nflutter:\n  assets:\n    - assets/images/\n    - assets/audio/\n"
+          open("pubspec.yaml", "w").write(y)
+
+          open("flutter_launcher_icons.yaml", "w").write("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")
           '
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
-      - run: flutter pub get
-      - run: |
-          if [ -f "assets/images/app_icon.png" ]; then
-            python3 -c 'from pathlib import Path; Path("flutter_launcher_icons.yaml").write_text("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")'
-            dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
-          fi
-      - run: flutter build apk --debug
+
+      - name: Run flutter pub get
+        run: flutter pub get
+
+      - name: Generate App Icon
+        if: hashFiles('assets/images/app_icon.png') != ''
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
+
+      - name: Build Debug APK
+        run: flutter build apk --debug
+
       - uses: actions/upload-artifact@v4
         with:
           name: faseeh-world-apk
