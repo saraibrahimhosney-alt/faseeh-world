@@ -41,6 +41,9 @@ jobs:
 
           mkdir -p assets/images assets/audio
           if [ -f "app_icon.png.jpeg" ]; then
+            if ! command -v ffmpeg >/dev/null 2>&1; then
+              sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+            fi
             ffmpeg -y -i "app_icon.png.jpeg" "assets/images/app_icon.png"
           elif [ -f "app_icon.png" ]; then
             cp -f "app_icon.png" "assets/images/app_icon.png"
@@ -56,21 +59,7 @@ jobs:
           flutter pub add audioplayers webview_flutter speech_to_text flutter_tts share_plus
           flutter pub add --dev flutter_launcher_icons
 
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          t = open(p).read()
-          perms = "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"
-          if "RECORD_AUDIO" not in t:
-              t = t.replace("<application", perms + "\n    <application", 1)
-          open(p, "w").write(t)
-
-          y = open("pubspec.yaml").read()
-          if "assets/images/" not in y:
-              y += "\nflutter:\n  assets:\n    - assets/images/\n    - assets/audio/\n"
-          open("pubspec.yaml", "w").write(y)
-
-          open("flutter_launcher_icons.yaml", "w").write("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")
-          '
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; t=open(p).read(); perms="<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"; t=t.replace("<application", perms+"\n    <application", 1) if "RECORD_AUDIO" not in t else t; open(p,"w").write(t); y=open("pubspec.yaml").read(); y=(y+"\nflutter:\n  assets:\n    - assets/images/\n    - assets/audio/\n") if "assets/images/" not in y else y; open("pubspec.yaml","w").write(y); open("flutter_launcher_icons.yaml","w").write("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")'
 
       - name: Run flutter pub get
         run: flutter pub get
