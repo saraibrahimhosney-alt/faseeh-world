@@ -59,7 +59,7 @@ jobs:
           flutter pub add audioplayers webview_flutter speech_to_text flutter_tts share_plus
           flutter pub add --dev flutter_launcher_icons
 
-          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; t=open(p).read(); perms="<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"; t=t.replace("<application", perms+"\n    <application", 1) if "RECORD_AUDIO" not in t else t; open(p,"w").write(t); y=open("pubspec.yaml").read(); y=(y+"\nflutter:\n  assets:\n    - assets/images/\n    - assets/audio/\n") if "assets/images/" not in y else y; open("pubspec.yaml","w").write(y); open("flutter_launcher_icons.yaml","w").write("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")'
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; t=open(p).read(); perms="<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>"; t=t.replace("<application", perms+"\n    <application", 1) if "RECORD_AUDIO" not in t else t; open(p,"w").write(t); y=open("pubspec.yaml").read(); ins="\nflutter:\n  assets:\n    - assets/images/\n    - assets/audio/\n"; y=y.replace("\nflutter:\n", ins, 1) if ("\nflutter:\n" in y and "assets/images/" not in y) else (y+ins if "assets/images/" not in y else y); open("pubspec.yaml","w").write(y); open("flutter_launcher_icons.yaml","w").write("flutter_launcher_icons:\n  android: true\n  ios: false\n  image_path: \"assets/images/app_icon.png\"\n")'
 
       - name: Run flutter pub get
         run: flutter pub get
